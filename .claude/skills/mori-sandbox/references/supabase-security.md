@@ -70,7 +70,7 @@ Gate 1 branch.
 |---|---|
 | Medium | Saves after removal or project deletion resolve as success (`db.changeColumn` returns null). Planned for Gates 3 and 4. |
 | Fixed (release 18) | Sign-out kept `mori.<uid>.ws.*` and `docs.*`. Now `Mori.auth.clearSession({ forget: true })` clears every `mori.<uid>.*` key for Google members (demo accounts keep theirs). |
-| Medium | Pages deploys from an unprotected branch, and `main` lags behind. |
+| Fixed (1 Dec, ruleset "MORI Security") | Pages deployed from an unprotected branch: it, `main` and `demo/revamp` can no longer be deleted or force-pushed. `main` still lags behind the live site. |
 | Medium | Migration history drift (above). |
 | Medium | No backups on the Free plan (D-05, Pro). |
 | Fixed (release 18) | Clickjacking: `auth.js` hides a page framed by another origin and asks to become the top window (browsers usually refuse without a click, so it stays hidden). |
@@ -97,7 +97,7 @@ Strong points worth keeping:
 - Realtime "Allow public access" (turn off at Gate 2, after the private-channel policies exist).
 - GitHub Pages "Enforce HTTPS".
 - 2-factor authentication on his GitHub and Supabase accounts.
-- Branch protection.
+- Branch protection: done 1 Dec 2026 (ruleset "MORI Security", verified through the API).
 
 ## Invite-only
 

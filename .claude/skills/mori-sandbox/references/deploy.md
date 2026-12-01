@@ -3,8 +3,14 @@
 ## Branches
 
 - `claude/festive-allen-tw9q27`: **GitHub Pages builds the live site from this branch**, at
-  www.morisandbox.com (`CNAME`, added by Brayden). It has no branch protection: whatever is pushed
-  here goes live. Brayden sometimes commits here directly.
+  www.morisandbox.com (`CNAME`, added by Brayden). Whatever is pushed here goes live. Brayden
+  sometimes commits here directly.
+- **Branch protection** (since 1 Dec 2026): the ruleset "MORI Security" (id 28504113, active, no
+  bypass) covers this branch, `main` and `demo/revamp`. It blocks deleting them and force pushes
+  (history rewrites). Ordinary pushes and fast-forward deploys work as before; pull requests and
+  status checks aren't required, so Brayden's direct edits on GitHub still work. If a push is
+  rejected as non-fast-forward, merge (never rebase or force). Check it with
+  `gh api repos/brayden-andersen/mori/rulesets/28504113`.
 - `demo/revamp`: day-to-day development. It's pushed first, then fast-forwarded onto the Pages branch.
 - `main`: updated by pull request (PR #4 merged demo/revamp at 5c05db5). It's behind the live site.
   The security review recommends switching Pages to build from a protected `main`.
