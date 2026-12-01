@@ -95,8 +95,8 @@ Strong points worth keeping:
 - Redirect URLs = `https://www.morisandbox.com/**` (+ localhost).
 - JWT expiry (D-06 later).
 - Realtime "Allow public access" (turn off at Gate 2, after the private-channel policies exist).
-- GitHub Pages "Enforce HTTPS".
-- 2-factor authentication on his GitHub and Supabase accounts.
+- GitHub Pages "Enforce HTTPS": on (he confirmed 1 Dec 2026).
+- 2-factor authentication on his GitHub and Supabase accounts: on (he confirmed 1 Dec 2026).
 - Branch protection: done 1 Dec 2026 (ruleset "MORI Security", verified through the API).
 
 ## Invite-only
