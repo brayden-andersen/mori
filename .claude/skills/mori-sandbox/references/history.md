@@ -1,0 +1,65 @@
+# History and decisions
+
+Why things are the way they are, oldest first. Commit hashes are on `demo/revamp` / the Pages branch.
+
+## Foundations (early November 2026)
+
+- **Brand:** black MORI 森 mark (red in the logo), "SandBox" name, aura background (pre-rendered
+  WebP images, `tools/make_aura.py`), dark mode with a nav toggle and a 0.5 s cross-fade.
+- **Supabase:** Google sign-in, profiles (18+, specialty, cover), member directory and connections,
+  messages with Realtime, projects with co-founders, workspace and documents, preference sync,
+  invisible mode.
+- **Planner:** Mainframe widget grid (4 columns, edit mode), business tools, launch path, compliance
+  tracker, program navigator, sprints and lobbies, partner directory, subscription ladder (placeholder
+  prices), site and project tours.
+
+## The audit milestones (M0–M6)
+
+- **M1:** invite-only sign-in; a guest demo with labelled sample data and a reset; footer pages.
+- **M2–M4:** onboarding and homepage; launch path (A1) and sprints (A2); profile addresses and order;
+  partners; program navigator and compliance tracker.
+- **M5:**
+  - navigation and interaction: disclosure menus, toasts only for success, motion ≤200 ms
+  - accessibility: axe clean, contrast, 44 px targets
+  - security: two-account RLS script, innerHTML audit, CSP, definer comments
+  - phones and performance
+- **M6:** ESLint, html-validate, the 10-test Playwright demo suite, README, cache tags.
+
+## Releases in this working session (Nov 2026)
+
+- **Open Google sign-in with launch-standard safeguards** (32b8d7c). 18+ with date of birth required;
+  block and report members. *Then Brayden reversed it:* back to **invite-only**, labelled
+  "Prototype · Invite only" (17a97b4). He wants to add people by email himself (README: "How to invite
+  someone").
+- **Opening ritual:** welcome words rise under the nav. He said the animation should match "the
+  original request for duration", so about 2.5 s, not 0.5 s (f18c82a).
+- **Monotone redesign** (e0cc786):
+  - greys only, no gradient bar on the active nav item, no vibrant accents
+  - grey "All projects"-style links
+  - dark cherry container icons (his request)
+  - a homepage grid: projects on the left, an Apple-widget-like Today calendar with meetings on the right
+  - He approved a plan first ("show me a planned layout before you execute it"). Google Calendar sync was deferred to a later version.
+- **Custom domain** www.morisandbox.com (CNAME by Brayden); the 404 page finds the site root (5c05db5).
+  PR #4 merged demo/revamp into main at this point.
+- **Languages** (f48c2ee): English, Bahasa Indonesia, Simplified Chinese.
+  - Account → Language shortcut; Preferences row above Motion effects; picker at sign-up.
+  - The whole site is translated, including legal text (marked unofficial) and the guest demo's
+    sample content (names kept).
+  - About 2,460 phrases, written by Claude and not yet reviewed by a native speaker.
+- **Eight tweaks** (0bf6856):
+  - signed-in visitors skip the landing page
+  - black/white (ink) icon tiles and progress rings
+  - a Discover card opens the profile anywhere but its buttons
+  - Requests opens a window
+  - the Account menu header opens your profile
+  - no nav chevron on hover (kept for keyboard and touch)
+  - clean URLs without `.html`, with 404 forwarding and file:// support
+- **Collab brief, Gate 1 plus a security review** (a17881c, draft PR #5). No production changes.
+
+## Standing instructions from Brayden
+
+- "Automatically deploy your changes from now on" (after checks pass).
+- His email may be published as the contact address (config.js `contactEmail`, contact and legal
+  pages).
+- Don't call the real product a "demo"; it's a prototype, invite only.
+- Keep it presentable: monotone, few colours, red only for meaning.
