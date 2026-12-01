@@ -47,7 +47,9 @@ Gate 1 branch.
   - `cvs`: private, 10 MB, PDF or Word; read by the owner and accepted connections
   - `avatars`: public, 2 MB, JPEG, PNG or WebP; each member writes only their own folder
 - **Realtime:** the `supabase_realtime` publication covers only connections and messages
-  (postgres_changes, under table RLS). No Broadcast or Presence channels yet.
+  (postgres_changes, under table RLS). No Broadcast or Presence channels yet. DELETE events can't be
+  filtered, so every subscriber gets the deleted connection's id (only the id). `state.onConnection`
+  ignores ids that aren't in the member's own links.
 - **Limits:**
   - messages: 2,000 characters
   - connection notes: 300
@@ -62,11 +64,11 @@ Gate 1 branch.
 | Severity | Finding |
 |---|---|
 | Medium | Saves after removal or project deletion resolve as success (`db.changeColumn` returns null). Planned for Gates 3 and 4. |
-| Medium | Sign-out keeps `mori.<uid>.ws.*` and `docs.*` (document text) in localStorage. A one-line fix in `state.forgetPrivate`, waiting for his go-ahead. |
+| Fixed (release 18) | Sign-out kept `mori.<uid>.ws.*` and `docs.*`. Now `Mori.auth.clearSession({ forget: true })` clears every `mori.<uid>.*` key for Google members (demo accounts keep theirs). |
 | Medium | Pages deploys from an unprotected branch, and `main` lags behind. |
 | Medium | Migration history drift (above). |
 | Medium | No backups on the Free plan (D-05, Pro). |
-| Low | Clickjacking: Pages can't send frame headers. A frame-busting script was proposed. |
+| Fixed (release 18) | Clickjacking: `auth.js` hides a page framed by another origin and asks to become the top window (browsers usually refuse without a click, so it stays hidden). |
 | Low | `anon` has full grants on `profiles`; RLS blocks it. Revoke for defence in depth. |
 | Low | No length limits on profile text; no `https:` check on `avatar_url`. |
 | Low | Members can update their own `created_at` and `age`. |

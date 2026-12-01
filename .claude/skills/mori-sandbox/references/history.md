@@ -55,6 +55,20 @@ Why things are the way they are, oldest first. Commit hashes are on `demo/revamp
   - no nav chevron on hover (kept for keyboard and touch)
   - clean URLs without `.html`, with 404 forwarding and file:// support
 - **Collab brief, Gate 1 plus a security review** (a17881c, draft PR #5). No production changes.
+- **Fluidity, security and redundancy pass** (release 18, 1 Dec 2026). He asked for "the golden
+  standard for security and user privacy", nothing sluggish, and no redundancies. Client side only:
+  - sign-out clears all of a member's cached data; cross-tab sign-out and Back after sign-out reload
+    the page through the guard; frame protection; `referrer: same-origin` on every page
+  - phones fetch the other theme's aura only when someone reaches for the switch
+  - no forced layouts while loading (nav pill, landing ladder and scenes, list entrances); i18n
+    lookups memoised; the homepage clock skips hidden tabs; windows open in 0.4 s instead of 0.5
+  - one date and rupiah format (`Mori.ui.isoDay`, `dayLabel`, `rupiah`): English dates are "18 Nov"
+    everywhere (the planner used to say "Nov 18"); network.js reuses people.js's labels
+  - removed dead code: the old hero product-preview CSS, the drafts' news feed, the tour's simulated
+    chat CSS, `ui.squareImage`
+  - Considered and skipped: a service worker (start-up cost on phones about cancels the gain), lazy
+    `dark.css` (risk of a light flash for dark-mode members). The biggest remaining wait for real
+    members is the database in Ohio (README, "Speed on the server side").
 
 ## Standing instructions from Brayden
 

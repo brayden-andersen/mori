@@ -27,7 +27,8 @@ Head, in order:
 - `auth.js` (storage, session, theme, route guards, clean addresses, `Mori.href`, landing redirect)
 
 Deferred: `data.js` (content lists), `state.js` (members, projects, tasks, network, settings sync),
-`ui.js` (icons, esc, safeUrl, toast, modal, loader, avatar), page scripts, `shell.js` (nav, menus,
+`ui.js` (icons, esc, safeUrl, toast, modal, loader, avatar; the one date and money format:
+`isoDay`, `dayLabel`, `rupiah`; use these rather than a new `toLocaleDateString` call), page scripts, `shell.js` (nav, menus,
 account windows, footer, prerendering), `people.js` (profile window, Connections and Requests windows,
 report and block), `motion.js`, `tour.js`.
 

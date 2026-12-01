@@ -124,27 +124,6 @@
     return opts.ring ? `<span class="open-ring">${av}</span>` : av;
   }
 
-  /** Centre-crop an image file to a square JPEG, at most `size` pixels wide (profile photos). */
-  function squareImage(file, size = 512, quality = 0.86) {
-    return new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        URL.revokeObjectURL(url);
-        const side = Math.min(img.naturalWidth, img.naturalHeight);
-        if (!side) { reject(new Error("That image couldn’t be read.")); return; }
-        const out = Math.min(size, side);
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = out;
-        const ctx = canvas.getContext("2d");
-        ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, out, out);
-        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("That image couldn’t be processed."))), "image/jpeg", quality);
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("That file isn’t an image this browser can open.")); };
-      img.src = url;
-    });
-  }
   /**
    * Crop an image in place: drag to move it, zoom with the slider, the wheel or
    * the arrow keys. `src` is a File/Blob or an image URL (it must allow CORS).
@@ -350,6 +329,19 @@
     if (d < 7) return `${d}d ago`;
     return `${Math.floor(d / 7)}w ago`;
   }
+  /* ---------- Dates and money: one format everywhere ---------- */
+  const pad2 = (n) => String(n).padStart(2, "0");
+  /** A day as stored: "2026-11-18" (local time). */
+  const isoDay = (d = new Date()) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  /** "18 Nov" in the page's language; with the year when it isn't this year (or as `year` says). */
+  function dayLabel(iso, { year } = {}) {
+    if (!iso) return "";
+    const [y, m, d] = String(iso).split("-").map(Number);
+    const withYear = year === undefined ? y !== new Date().getFullYear() : year;
+    return new Date(y, m - 1, d).toLocaleDateString(Mori.i18n.locale, { day: "numeric", month: "short", year: withYear ? "numeric" : undefined });
+  }
+  /** Rupiah: "Rp 1.500.000". */
+  const rupiah = (n) => "Rp " + new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.round(Number(n) || 0));
   const humanizeDays = (d) => (d === 0 ? "Today" : d === 1 ? "Yesterday" : d < 7 ? `${d}d ago` : `${Math.floor(d / 7)}w ago`);
 
   /* ---------- Toasts ---------- */
@@ -642,6 +634,6 @@
 
   hydrateIcons();
 
-  Mori.ui = { $, $$, esc, icon, hydrateIcons, brandMark, googleG, avatar, avatarStack, roleChip, empty, initials, ago, humanizeDays, toast, loader, go, createModal, seg, placeGlider, measureNav, splitWords, squareImage, cropper, coverHTML, blobToDataUrl, themeToggle, setTheme, isDark, sampleTag, fieldError, problem, safeUrl };
+  Mori.ui = { $, $$, esc, icon, hydrateIcons, brandMark, googleG, avatar, avatarStack, roleChip, empty, initials, ago, humanizeDays, isoDay, dayLabel, rupiah, toast, loader, go, createModal, seg, placeGlider, measureNav, splitWords, cropper, coverHTML, blobToDataUrl, themeToggle, setTheme, isDark, sampleTag, fieldError, problem, safeUrl };
   Mori.modal = Modal;
 })();

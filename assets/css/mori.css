@@ -263,13 +263,6 @@ a.card, a.nav-btn, a.drop-link{ text-decoration:none; }
 .fchip:active{ transform: scale(.95) }
 .fchip[data-active="true"]{ background: rgba(146,146,146,.10); border-color: rgba(146,146,146,.28); color:#494949; }
 
-/* Feed (drafts) */
-.feed{ display:flex; flex-direction:column; gap:12px; }
-.news{ width:100%; border-radius:16px; padding:18px 20px; background:#fff; border:1px solid #e8e8e8; box-shadow: var(--panel-shadow); transition:.15s; cursor:pointer; }
-.news:hover{ transform: translateY(-1px); box-shadow: 0 12px 28px rgba(26,28,31,.10); }
-.news h4{ margin:0 0 6px; font-size:17px }
-.news .meta{ margin-bottom:8px; }
-.news p{ margin:0; color:#414347; line-height:1.5 }
 
 /* ---------- 8. Buttons ---------- */
 .btn{
@@ -400,7 +393,7 @@ a.card, a.nav-btn, a.drop-link{ text-decoration:none; }
   border:1px solid rgba(39,39,42,.30);
   box-shadow: 0 30px 70px rgba(26,28,31,.20), 0 2px 8px rgba(26,28,31,.06);
   opacity:0; transform: translateY(18px) scale(.965);
-  transition: transform .5s var(--ease-spring), opacity .25s ease;
+  transition: transform .4s var(--ease-spring), opacity .2s ease;
 }
 .modal-root.is-open .modal-backdrop{ opacity:1 }
 .modal-root.is-open .modal{ opacity:1; transform:none }
@@ -414,7 +407,7 @@ a.card, a.nav-btn, a.drop-link{ text-decoration:none; }
 .modal > .modal-x{ position:absolute; top:14px; right:14px; z-index:6 }
 
 .modal-root--drawer{ place-items: stretch end; padding:12px }
-.modal-root--drawer .modal{ width:min(520px, 100%); height:100%; max-height:none; transform: translateX(48px); opacity:0; transition: transform .55s var(--ease-out), opacity .25s ease;
+.modal-root--drawer .modal{ width:min(520px, 100%); height:100%; max-height:none; transform: translateX(48px); opacity:0; transition: transform .42s var(--ease-out), opacity .2s ease;
   background: linear-gradient(to bottom right, #f4f5f6, #fff) } /* solid: the page's text never shows through a drawer */
 .modal-root--drawer.is-open .modal{ transform:none; opacity:1 }
 
@@ -571,7 +564,7 @@ a.card, a.nav-btn, a.drop-link{ text-decoration:none; }
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude }
 .spotlight:hover::before, .spotlight:hover::after{ opacity:1 }
-.pin.spotlight, .news.spotlight, .tile.spotlight{ --spot: rgba(172,172,172,.10) }
+.pin.spotlight, .tile.spotlight{ --spot: rgba(172,172,172,.10) }
 
 /* 3D tilt (motion.js sets --rx / --ry) */
 .tilt{ --rx:0deg; --ry:0deg; --lift:0px; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift)); transition: transform .6s var(--ease-out), box-shadow .3s ease }
@@ -855,7 +848,7 @@ html.theme-fade::view-transition-new(*){ animation: theme-in .5s cubic-bezier(.4
    Controls grow to 44 px; text links and small controls get a bigger tap
    area through padding, with a matching negative margin so nothing moves. */
 @media (pointer: coarse){
-  .btn, .nav-btn, .manage-item, .home-link, .select, .input, .plan-cta, .pl-add-input, .pl-team-peek, .st-tab, .search, .tool-check, .ap-check, .wg-check{ min-height:44px }
+  .btn, .nav-btn, .manage-item, .select, .input, .plan-cta, .pl-add-input, .pl-team-peek, .st-tab, .search, .tool-check, .ap-check, .wg-check{ min-height:44px }
   .btn--sm, .btn--pill, .select--sm{ min-height:44px }
   .icon-btn{ min-width:44px; min-height:44px }
   .fchip{ min-height:44px; display:inline-flex; align-items:center }

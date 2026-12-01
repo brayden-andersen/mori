@@ -72,7 +72,8 @@ release silently breaks.
      Bahasa Indonesia and Simplified Chinese, and untranslated text shows in English inside a
      translated page
 4. **Bump cache tags** when any CSS or JS changed: every `*.html` loads assets with `?v=N`.
-   `sed -i 's/?v=17"/?v=18"/g' *.html`, and update the number in the README's "Cache tags" line.
+   `sed -i 's/?v=18"/?v=19"/g' *.html` (18 is current as of 1 Dec 2026), and update the number in the
+   README's "Cache tags" line.
 5. **Check:** `npm run check` (ESLint, html-validate, Playwright demo suite). Then look at the change in a
    real browser (`references/testing.md` has the patterns): screenshots of the affected screens in
    light and dark, at desktop and 360 px, and in Indonesian if text changed. Fix what you see before
@@ -138,6 +139,10 @@ print("ok")
   animation must do the same, or translations break.
 - Translation patterns with little fixed text ("{1} to {2}") once mangled ordinary sentences. The
   engine now only fills short patterns with name- or date-like values; keep new patterns specific.
+- Reading layout (`getBoundingClientRect`, `offsetWidth`) in the middle of a page's scripts lays the
+  page out twice. Measure in `requestAnimationFrame` (see `mountNav`, landing `measure`).
+- Sign-out paths must call `Mori.auth.clearSession({ forget: true })` so a member's cached data leaves
+  the browser; plain `clearSession()` is for an expired sign-in (the same member comes back).
 
 ## Brayden's preferences (learned)
 

@@ -136,10 +136,10 @@
     });
     menu.addEventListener("mouseleave", () => rest());
     menu.addEventListener("focusout", (e) => { if (!menu.contains(e.relatedTarget)) rest(); });
-    rest(true);
-
     updateBadges();
-    Mori.ui.measureNav();
+    // Measured in the next frame, after the page has drawn its content: measuring now would lay
+    // the whole page out twice before it first appears.
+    requestAnimationFrame(() => { rest(true); Mori.ui.measureNav(); });
   }
   window.addEventListener("resize", () => { const g = $(".menu-glider"); if (g) placeGlider(g, $(".nav-btn.is-active"), { snap: true, height: true }); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const g = $(".menu-glider"); if (g) placeGlider(g, $(".nav-btn.is-active"), { snap: true, height: true }); });
@@ -822,8 +822,8 @@
     Mori.modal.close({ restoreFocus: false });
     loader.show("Signing out", "See you soon…");
     if (!everywhere) await Promise.race([Mori.db ? Mori.db.signOut() : null, new Promise((r) => setTimeout(r, 1500))]);
-    S.forgetPrivate(); // other members' details and messages don't stay on this device
-    Mori.auth.clearSession();
+    S.forgetPrivate(); // other members' details and messages don't stay on this device (demo accounts too)
+    Mori.auth.clearSession({ forget: true }); // nor anything else of yours
     location.replace(Mori.href("./?signedout=1"));
   }
 

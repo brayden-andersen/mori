@@ -229,8 +229,11 @@
     if (!container) return;
     const items = Array.from(selector ? container.querySelectorAll(selector) : container.children);
     if (!items.length) return;
-    items.forEach((el, i) => { el.style.setProperty("--i", i); el.classList.remove("enter"); });
-    void container.offsetWidth; // one reflow restarts every item's animation
+    items.forEach((el, i) => el.style.setProperty("--i", i));
+    // New items animate as they're added. Items that already played need the class off and one
+    // reflow to play again; skipping it otherwise saves laying the page out mid-render.
+    const again = items.filter((el) => el.classList.contains("enter"));
+    if (again.length) { again.forEach((el) => el.classList.remove("enter")); void container.offsetWidth; }
     items.forEach((el) => el.classList.add("enter"));
   }
 
@@ -253,7 +256,7 @@
     parallaxLayers = Array.from(document.querySelectorAll("[data-parallax]"));
     refresh(document);
     pauseOffscreen();
-    onScroll();
+    requestAnimationFrame(onScroll);
     root.classList.add("motion-ready");
   }
   document.addEventListener("DOMContentLoaded", init);

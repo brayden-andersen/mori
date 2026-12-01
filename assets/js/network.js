@@ -25,12 +25,10 @@
   const N = S.network;
   const C = S.chat;
   const TABS = ["explore", "requests", "sent", "messages"];
-  const HUES = ["orange", "blue", "purple"];
+  const { HUES, roleLabel, openLabel } = Mori.people; // the same labels as profiles
 
   const first = (name) => String(name || "").split(/\s+/)[0];
   const dash = (s) => String(s || "").replace(/(\d)-(\d)/, "$1–$2");
-  const roleLabel = (role) => (D.roles[role] ? D.roles[role].label : "Member");
-  const openLabel = (m) => (m.open ? D.openTypes[m.openType] || "Open to build" : "");
   const isNarrow = () => window.matchMedia("(max-width: 760px)").matches;
   const smooth = () => (Mori.motion.reduced() ? "instant" : "smooth");
   const emptyHTML = (ic, title, sub, action, cls = "") =>
