@@ -40,6 +40,9 @@
     if (!error) return;
     const e = new Error(error.message || String(error));
     e.code = error.code; // e.g. "23505" when a request between two members already exists
+    // No database code and a network-sounding message: the request never got an answer (a dropped
+    // connection, a timeout). Saves retry these before giving up.
+    e.transient = !error.code && /fetch|network|load failed|timed? ?out|abort|ECONN|socket/i.test(e.message);
     throw e;
   };
   const https = (url) => (/^https:\/\//i.test(url || "") ? url : "");

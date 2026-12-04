@@ -114,12 +114,12 @@
       <div class="panel pl-missing">
         <div class="empty"><span class="empty-ico">${icon("projects")}</span>
           <div>This project isn’t available</div>
-          <div class="meta">It may have been deleted, or you’re no longer on its team.</div>
+          <div class="meta">It may have been deleted, or you’re no longer on this project’s team.</div>
           <div><a class="btn btn--ink" href="projects">Back to your projects</a></div>
         </div>
       </div></div>`;
     document.title = "SandBox • Project planner";
-    if (wasOpen) Mori.ui.problem("You’re no longer on that project");
+    if (wasOpen) Mori.ui.problem("This project isn’t available any more");
   }
 
   /* ---------- Drawing ---------- */

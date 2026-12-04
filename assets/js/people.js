@@ -92,6 +92,7 @@
   }
   function fail(err) {
     if (err && err.code === "signed-out") { signInAgain(err.message); return; }
+    if (err && err.code === "project-gone" && document.querySelector(".pl-missing")) return; // the page already says so
     Mori.ui.problem((err && err.message) || "Something went wrong. Please try again.");
   }
   /** Disable the button while the change is saved; views re-render when it lands. */

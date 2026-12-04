@@ -31,7 +31,6 @@ test("[E2E-05] owner and collab1 change different things at the same moment: bot
 });
 
 test("[E2E-06] collab1 edits a task the owner just deleted: the edit isn't silently lost", async ({ asUser, api, newProject }) => {
-  test.fail(true, "baseline: updateTask maps over a list without the task, so the edit vanishes and nobody is told");
   const p = await newProject("owner", { members: ["collab1"] });
   const a = await asUser("owner");
   const b = await asUser("collab1");
@@ -49,4 +48,23 @@ test("[E2E-06] collab1 edits a task the owner just deleted: the edit isn't silen
   const { sb } = await api("owner");
   const { data: row } = await sb.from("projects").select("milestones").eq("id", p.id).single();
   expect(row.milestones.some((t) => t.id === tid)).toBe(false); // delete wins (ADR-002)
+});
+
+test("[E2E-05] a save whose connection drops is retried, not undone", async ({ asUser, api, newProject }) => {
+  const p = await newProject("owner");
+  const page = await asUser("owner");
+  await open(page, p.id);
+  // The next two writes to the project fail as if the network dropped; the third goes through.
+  let dropped = 0;
+  await page.route(/\/rest\/v1\/projects/, (route) => {
+    if (route.request().method() === "PATCH" && dropped < 2) { dropped += 1; return route.abort("internetdisconnected"); }
+    return route.continue();
+  });
+  const outcome = await page.evaluate((pid) => Mori.state.addTask(pid, "Survives a dropped connection").saved.then(() => "saved", (e) => "failed: " + e.message), p.id);
+  expect(dropped).toBe(2);
+  expect(outcome).toBe("saved");
+  await expect(page.locator("body")).toContainText("Survives a dropped connection");
+  const { sb } = await api("owner");
+  const { data: row } = await sb.from("projects").select("milestones").eq("id", p.id).single();
+  expect(row.milestones.map((t) => t.text)).toContain("Survives a dropped connection");
 });

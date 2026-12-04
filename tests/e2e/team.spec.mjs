@@ -47,7 +47,6 @@ test("[E2E-04] removed while it's open: the server keeps collab1's next edit out
 });
 
 test("[E2E-04] removed while it's open: collab1's save fails visibly, not as 'saved'", async ({ asUser, api, newProject }) => {
-  test.fail(true, "baseline: db.changeColumn returns null for a project you can't see, and the app treats null as saved");
   const p = await newProject("owner", { members: ["collab1"] });
   const collab = await asUser("collab1");
   await openProject(collab, p.id);
@@ -61,7 +60,6 @@ test("[E2E-04] removed while it's open: collab1's save fails visibly, not as 'sa
 });
 
 test("[E2E-04] removed while it's open: collab1 is told, and cached content is no longer shown", async ({ asUser, api, newProject }) => {
-  test.fail(true, "baseline: no 'access removed' state; the open tab keeps showing cached content");
   const p = await newProject("owner", { members: ["collab1"] });
   const collab = await asUser("collab1");
   await openProject(collab, p.id);
@@ -75,7 +73,6 @@ test("[E2E-04] removed while it's open: collab1 is told, and cached content is n
 });
 
 test("[E2E-09] the owner deletes the project while two collaborators have it open", async ({ asUser, api, newProject }) => {
-  test.fail(true, "baseline: open tabs aren't told; an edit afterwards is kept locally instead of refused clearly");
   const p = await newProject("owner", { members: ["collab1", "collab2"] });
   const pages = [await asUser("collab1"), await asUser("collab2")];
   for (const pg of pages) await openProject(pg, p.id);
@@ -87,6 +84,20 @@ test("[E2E-09] the owner deletes the project while two collaborators have it ope
     await expect(pg.locator("body")).toContainText(/project was deleted|isn’t available/i, { timeout: 10000 });
   }
   const { data } = await sb.from("projects").select("id").eq("id", p.id);
+  expect(data).toEqual([]); // nothing recreated
+});
+
+test("[E2E-09] a document deleted by a teammate isn't reported as saved; the editor keeps the text", async ({ asUser, api, newProject }) => {
+  const p = await newProject("owner", { members: ["collab1"] });
+  const { sb } = await api("owner");
+  const { data: doc } = await sb.from("project_docs").insert({ project_id: p.id, title: "Shared notes", body: "<p>start</p>" }).select("id").single();
+  const collab = await asUser("collab1");
+  await collab.goto(`/project?id=${p.id}#docs/${doc.id}`);
+  await expect(collab.locator("#docPage")).toContainText("start");
+  await sb.from("project_docs").delete().eq("id", doc.id);
+  const r = await collab.evaluate(([pid, id]) => Mori.workspace.docs.save(pid, id, { body: "<p>my late edit</p>" }).then(() => "saved", (e) => e.code), [p.id, doc.id]);
+  expect(r).toBe("doc-gone");
+  const { data } = await sb.from("project_docs").select("id").eq("id", doc.id);
   expect(data).toEqual([]); // nothing recreated
 });
 

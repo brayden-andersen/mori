@@ -223,6 +223,10 @@
   "id": "Tim beberapa co-founder: gunakan PT biasa atau CV.",
   "zh": "若有多位联合创始人：请改为注册普通 PT 或 CV。"
  },
+ "A teammate deleted this task, so your change couldn’t be kept.": {
+  "id": "Rekan tim menghapus tugas ini, jadi perubahanmu tidak bisa disimpan.",
+  "zh": "队友删除了此任务，因此你的更改无法保留。"
+ },
  "A vetted notary or lawyer can confirm the right structure and handle the registration.": {
   "id": "Notaris atau pengacara terverifikasi bisa memastikan struktur yang tepat dan mengurus pendaftarannya.",
   "zh": "经过审核的公证人或律师可以确认合适的结构并办理注册。"
@@ -3638,6 +3642,10 @@
  "It may have been deleted, or you’re no longer on its team.": {
   "id": "Mungkin sudah dihapus, atau kamu tidak lagi di timnya.",
   "zh": "它可能已被删除，或者你已不在该团队中。"
+ },
+ "It may have been deleted, or you’re no longer on this project’s team.": {
+  "id": "Mungkin sudah dihapus, atau kamu tidak lagi di tim proyek ini.",
+  "zh": "它可能已被删除，或者你已不在此项目的团队中。"
  },
  "It may have been renamed.": {
   "id": "Mungkin sudah diganti namanya.",
@@ -7791,6 +7799,10 @@
   "id": "Demo ini tidak menerima pembayaran, jadi tidak ada yang perlu dikembalikan. Ketentuan pengembalian dana akan dijelaskan di sini sebelum paket berbayar dibuka.",
   "zh": "此演示不收取任何费用，因此无需退款。退款条款将在付费套餐开放前在此说明。"
  },
+ "This document was deleted, or you’re no longer on this project, so your last change wasn’t saved. Copy anything you want to keep.": {
+  "id": "Dokumen ini dihapus, atau kamu tidak lagi di proyek ini, jadi perubahan terakhirmu tidak tersimpan. Salin apa pun yang ingin kamu simpan.",
+  "zh": "此文档已被删除，或者你已不在此项目中，因此你的最后一次更改未保存。请复制你想保留的内容。"
+ },
  "This document was deleted.": {
   "id": "Dokumen ini sudah dihapus.",
   "zh": "此文档已被删除。"
@@ -7830,6 +7842,14 @@
  "This project isn’t available": {
   "id": "Proyek ini tidak tersedia",
   "zh": "此项目不可用"
+ },
+ "This project isn’t available any more": {
+  "id": "Proyek ini sudah tidak tersedia",
+  "zh": "此项目已不可用"
+ },
+ "This project isn’t available any more: it was deleted, or you’re no longer on its team.": {
+  "id": "Proyek ini sudah tidak tersedia: proyek dihapus, atau kamu tidak lagi di timnya.",
+  "zh": "此项目已不可用：它已被删除，或者你已不在该团队中。"
  },
  "Three kinds of partners": {
   "id": "Tiga jenis mitra",

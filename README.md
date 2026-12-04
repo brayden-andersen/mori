@@ -270,7 +270,7 @@ The reliability and collaboration work (the brief of 24 Nov 2026; rules in `CLAU
 
 Where things stand: `docs/qa/baseline-2026-11.md` (the Gate 1 baseline), `docs/security/review-2026-11-24.md` (the security review), `docs/adr/` (decisions).
 
-**Cache tags:** every page loads its CSS and JS with `?v=18` (the language dictionaries take the same number). Raise the number in all pages when you change a stylesheet or script, so browsers fetch the new copy.
+**Cache tags:** every page loads its CSS and JS with `?v=19` (the language dictionaries take the same number). Raise the number in all pages when you change a stylesheet or script, so browsers fetch the new copy.
 
 ## Supabase (sign-in, profiles, CVs, network)
 

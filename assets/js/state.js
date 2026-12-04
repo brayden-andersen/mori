@@ -589,6 +589,9 @@
     const sent = Date.now();
     const rows = await Mori.db.projects();
     const here = remoteList();
+    // Projects that went away (deleted, or you left the team): drop what this browser kept of them.
+    const ids = new Set(rows.map((r) => r.id));
+    here.filter((x) => !ids.has(x.id)).forEach((x) => ["ws.", "docs."].forEach((k) => Mori.store.remove(Mori.store.userKey(k + x.id))));
     set("projectsRemote", rows.map((r) => (saving[r.id] || (savedAt[r.id] || 0) >= sent ? here.find((x) => x.id === r.id) || r : r)));
   });
 
@@ -631,6 +634,30 @@
   /* Saves to one project run one after another, so each starts from the last. */
   const queues = {};
   const queue = (pid, job) => (queues[pid] = (queues[pid] || Promise.resolve()).catch(() => {}).then(job));
+  /** Run a save again when the connection dropped (after 0.6 s, 1.8 s and 5.4 s), so a brief
+      network hiccup doesn't undo the member's change. Other errors fail straight away. */
+  const retrying = (job) => async () => {
+    for (let attempt = 0; ; attempt++) {
+      try { return await job(); } catch (err) {
+        const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+        if (!(err && (err.transient || offline)) || attempt >= 3) throw err;
+        await new Promise((r) => setTimeout(r, 600 * Math.pow(3, attempt)));
+      }
+    }
+  };
+  /** The project is no longer readable (deleted, or you were taken off its team). */
+  const goneError = () => Object.assign(new Error("This project isn’t available any more: it was deleted, or you’re no longer on its team."), { code: "project-gone" });
+  const taskGone = () => Object.assign(new Error("A teammate deleted this task, so your change couldn’t be kept."), { code: "task-gone" });
+  /** Forget a project this member can no longer see: its card, its pin, and what this browser kept of it. */
+  function projectGone(pid) {
+    ["ws.", "docs."].forEach((k) => Mori.store.remove(Mori.store.userKey(k + pid)));
+    const overrides = get("projectOverrides", {});
+    if (overrides[pid]) { delete overrides[pid]; put("projectOverrides", overrides); }
+    if (remoteList().some((x) => x.id === pid)) set("projectsRemote", remoteList().filter((x) => x.id !== pid));
+  }
+  /* Closing the tab while a save is on its way would lose it: ask first. */
+  const pending = () => Object.keys(saving).some((k) => saving[k] > 0) || !!(Mori.workspace && Mori.workspace.pending && Mori.workspace.pending());
+  window.addEventListener("beforeunload", (e) => { if (remoteEnabled() && pending()) { e.preventDefault(); e.returnValue = ""; } });
   let saveSeq = 0;
   /**
    * Save a change to a project. The copy here changes straight away (the
@@ -653,8 +680,13 @@
     const seq = ++saveSeq;
     saving[pid] = (saving[pid] || 0) + 1;
     const done = () => { saving[pid] -= 1; savedAt[pid] = Date.now(); };
-    const saved = queue(pid, remotely).then(
-      (row) => { done(); if (row && seq === saveSeq) patchRemote(pid, row); return project(pid); },
+    const saved = queue(pid, retrying(remotely)).then(
+      (row) => {
+        done();
+        if (row === null) { projectGone(pid); throw goneError(); } // nothing saved: say so, never "saved"
+        if (row && seq === saveSeq) patchRemote(pid, row);
+        return project(pid);
+      },
       (err) => {
         done();
         if (seq === saveSeq) { patchRemote(pid, undo); refreshProjects({ force: true }).catch(() => {}); }
@@ -685,12 +717,17 @@
     const t = newTask(text, extra);
     return Object.assign(changeTasks(pid, (ts) => ts.concat([t])), { task: t });
   };
-  const updateTask = (pid, id, patch) => changeTasks(pid, (ts) => ts.map((t) => (t.id === id ? Object.assign(t, patch, patch.status ? { done: patch.status === "done" } : {}) : t)));
+  /* Editing a task a teammate deleted meanwhile: the delete stands (ADR-002), and the member is told
+     instead of the edit quietly vanishing. */
+  const updateTask = (pid, id, patch) => changeTasks(pid, (ts) => {
+    if (!ts.some((t) => t.id === id)) throw taskGone();
+    return ts.map((t) => (t.id === id ? Object.assign(t, patch, patch.status ? { done: patch.status === "done" } : {}) : t));
+  });
   const removeTask = (pid, id) => changeTasks(pid, (ts) => ts.filter((t) => t.id !== id));
   /** Move a task to a column, before the task `beforeId` (or to the end). */
   const moveTask = (pid, id, status, beforeId) => changeTasks(pid, (ts) => {
     const t = ts.find((x) => x.id === id);
-    if (!t) return ts;
+    if (!t) throw taskGone();
     const rest = ts.filter((x) => x.id !== id);
     Object.assign(t, { status, done: status === "done" });
     const at = beforeId ? rest.findIndex((x) => x.id === beforeId) : -1;
@@ -916,6 +953,7 @@
     notifications, unreadNotifications, markNotificationRead, markAllNotificationsRead,
     projects, project, pinnedProjects, allTags, togglePin, createProject, refreshProjects, addCofounders, removeCofounder,
     updateProject, deleteProject, changeTasks, addTask, updateTask, removeTask, moveTask, toggleTask, MAX_TASKS, ladderProgress,
+    retrying, projectGone, goneError,
     network, chat, sprints, safety, live, forgetPrivate, reset,
   };
 })();
