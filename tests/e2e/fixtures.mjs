@@ -10,6 +10,7 @@
 // Every test title carries its audit ID, e.g. "[E2E-03] …", for tools/report.mjs.
 import { test as base, expect, devices } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import { readFileSync, existsSync } from "node:fs";
 import { staging } from "../../tools/lib/env.mjs";
 import { authFile } from "./global-setup.mjs";
 
@@ -54,15 +55,42 @@ export async function waitForSynced(page, { quietMs = 700, timeout = 20000 } = {
   throw new Error(`Supabase requests still in flight after ${timeout} ms; ${page.__seen - seen} sent meanwhile; open now: ${open.join(", ") || "none"}`);
 }
 
+/** The Supabase session global-setup stored for a member, while it's valid for 5 more minutes. */
+function savedSession(name) {
+  const file = authFile(name);
+  if (!existsSync(file)) return null;
+  try {
+    const state = JSON.parse(readFileSync(file, "utf8"));
+    for (const origin of state.origins || []) {
+      const item = (origin.localStorage || []).find((x) => x.name === env.storageKey);
+      if (!item) continue;
+      const s = JSON.parse(item.value);
+      if (s && s.access_token && s.user && (s.expires_at || 0) * 1000 > Date.now() + 5 * 60 * 1000) return s;
+    }
+  } catch { /* unreadable: sign in instead */ }
+  return null;
+}
+
 export const test = base.extend({
   api: async ({}, use) => { // eslint-disable-line no-empty-pattern
     const clients = new Map();
     await use(async (name) => {
       if (!clients.has(name)) {
-        const sb = createClient(env.url, env.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
-        const { data, error } = await sb.auth.signInWithPassword({ email: env.email(name), password: env.password });
-        if (error) throw new Error(`${name}: ${error.message}`);
-        clients.set(name, { sb, id: data.user.id });
+        // Reuse the session global-setup saved for this member: signing in again for every test
+        // runs into Supabase Auth's rate limit. Fall back to a fresh sign-in if there's none.
+        const saved = savedSession(name);
+        if (saved) {
+          const sb = createClient(env.url, env.anonKey, {
+            auth: { persistSession: false, autoRefreshToken: false },
+            global: { headers: { Authorization: `Bearer ${saved.access_token}` } },
+          });
+          clients.set(name, { sb, id: saved.user.id });
+        } else {
+          const sb = createClient(env.url, env.anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+          const { data, error } = await sb.auth.signInWithPassword({ email: env.email(name), password: env.password });
+          if (error) throw new Error(`${name}: ${error.message}`);
+          clients.set(name, { sb, id: data.user.id });
+        }
       }
       return clients.get(name);
     });

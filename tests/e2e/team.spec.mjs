@@ -4,7 +4,12 @@
 import { test, expect, waitForSynced } from "./fixtures.mjs";
 
 const openProject = async (page, pid, tab = "tasks") => {
-  await page.goto(`/project?id=${pid}#${tab}`);
+  const target = `/project?id=${pid}`;
+  const here = new URL(page.url() === "about:blank" ? "http://x/" : page.url());
+  await page.goto(`${target}#${tab}`);
+  // Only the part after # changed: that doesn't load the page again, so do it, as a member
+  // coming back to the project would.
+  if (here.pathname + here.search === target) await page.reload();
   // Until the project is loaded there's nothing to edit (a new teammate's first visit fetches it).
   await page.waitForFunction((id) => window.Mori && Mori.state && Mori.state.project && Mori.state.project(id), pid);
 };
