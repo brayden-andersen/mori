@@ -27,7 +27,8 @@ test("[E2E-03] the owner adds collab1; both see the project; collab1's edits rea
   await waitForSynced(collab);
 
   // Gate 1: the owner sees them after a refresh (live, without one, is Gate 3).
-  await owner.reload();
+  // (The owner's tab is on People, which doesn't list tasks: reopen on Tasks.)
+  await openProject(owner, p.id, "tasks");
   await expect(owner.locator("body")).toContainText("Added by collab1");
   expect(await owner.evaluate((pid) => Mori.state.project(pid).focus, p.id)).toBe("Focus set by collab1");
 });
