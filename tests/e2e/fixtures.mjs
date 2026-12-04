@@ -30,6 +30,9 @@ function track(page) {
   const done = (r) => { page.__pending.delete(r); };
   page.on("requestfinished", done);
   page.on("requestfailed", done);
+  // A navigation abandons the previous page's requests, and the browser doesn't always report
+  // them as finished or failed: they belong to a page that's gone, so stop counting them.
+  page.on("framenavigated", (f) => { if (f === page.mainFrame()) page.__pending.clear(); });
   Object.defineProperty(page, "__inflight", { get: () => page.__pending.size });
   return page;
 }

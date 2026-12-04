@@ -667,7 +667,7 @@
    */
   function commit(pid, patch, remotely) {
     const p = project(pid);
-    if (!p) return { project: null, saved: Promise.resolve(null) };
+    if (!p) return { project: null, saved: Promise.reject(goneError()) };
     if (!remoteEnabled()) {
       patchLocal(pid, patch);
       return { project: project(pid), saved: Promise.resolve(project(pid)) };
@@ -703,7 +703,7 @@
    */
   function changeTasks(pid, change) {
     const p = project(pid);
-    if (!p) return { project: null, saved: Promise.resolve(null) };
+    if (!p) return { project: null, saved: Promise.reject(goneError()) };
     const apply = (list) => {
       const next = toTasks(change(toTasks(list).map((t) => Object.assign({}, t))));
       if (next.length > MAX_TASKS) throw Object.assign(new Error(`A project holds up to ${MAX_TASKS} tasks for now.`), { code: "too-many" });

@@ -5,7 +5,8 @@ import { test, expect, waitForSynced } from "./fixtures.mjs";
 
 const openProject = async (page, pid, tab = "tasks") => {
   await page.goto(`/project?id=${pid}#${tab}`);
-  await page.waitForFunction(() => window.Mori && Mori.state && Mori.state.project);
+  // Until the project is loaded there's nothing to edit (a new teammate's first visit fetches it).
+  await page.waitForFunction((id) => window.Mori && Mori.state && Mori.state.project && Mori.state.project(id), pid);
 };
 
 test("[E2E-03] the owner adds collab1; both see the project; collab1's edits reach the owner", async ({ asUser, api, newProject }) => {
