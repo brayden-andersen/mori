@@ -60,6 +60,7 @@ test("[E2E-02] project edits made on a laptop are all there on a phone, and matc
   const phone = await asUser("owner", { device: "mobile" });
   await phone.goto(`/project?id=${p.id}#tasks`);
   await expect(phone.locator("body")).toContainText("E2E task survives");
+  await waitForSynced(phone); // the workspace (widgets, canvas) arrives after the tasks
   const ui = await phone.evaluate((pid) => {
     const pr = Mori.state.project(pid);
     const ws = Mori.workspace.get(pid);
@@ -96,9 +97,8 @@ test("[E2E-08] a document with every format exports to Word as approved, and reo
 });
 
 test("[A-02] after signing out, no project data stays readable in this browser", async ({ asUser, newProject }) => {
-  // Baseline (Gate 1): sign-out clears other members' details and messages, but keeps the
-  // member's cached workspaces (ws.<pid>) and documents (docs.<pid>). See docs/qa/baseline-2026-11.md.
-  test.fail(true, "baseline: sign-out keeps ws.<pid> and docs.<pid> in localStorage");
+  // Fixed in release 18: sign-out clears every mori.<uid>.* key (workspaces, documents, messages),
+  // not just other members' details. See docs/qa/baseline-2026-11.md, gap 8.
   const p = await newProject("owner");
   const page = await asUser("owner");
   await page.goto(`/project?id=${p.id}#docs`);

@@ -19,25 +19,36 @@ const slug = (s) => s.toLowerCase().replace(/\[[^\]]*\]/g, "").replace(/[^a-z0-9
 
 /** Count Supabase REST/Storage requests in flight, so waitForSynced knows when saves are done. */
 function track(page) {
-  page.__inflight = 0;
+  page.__pending = new Map(); // request -> "METHOD /path" (no query: it can carry ids and filters)
+  page.__seen = 0;
   const isApi = (r) => /\/(rest|storage)\/v1\//.test(r.url());
-  page.on("request", (r) => { if (isApi(r)) page.__inflight += 1; });
-  const done = (r) => { if (isApi(r)) page.__inflight = Math.max(0, page.__inflight - 1); };
+  page.on("request", (r) => {
+    if (!isApi(r)) return;
+    page.__seen += 1;
+    page.__pending.set(r, `${r.method()} ${new URL(r.url()).pathname} @${Date.now()}`);
+  });
+  const done = (r) => { page.__pending.delete(r); };
   page.on("requestfinished", done);
   page.on("requestfailed", done);
+  Object.defineProperty(page, "__inflight", { get: () => page.__pending.size });
   return page;
 }
 
 /** Wait until nothing has been in flight for `quietMs` (saves sent and answered). */
 export async function waitForSynced(page, { quietMs = 700, timeout = 20000 } = {}) {
-  const until = Date.now() + timeout;
+  const started = Date.now();
+  const seen = page.__seen;
+  const until = started + timeout;
   let quietSince = Date.now();
   while (Date.now() < until) {
     if (page.__inflight > 0) quietSince = Date.now();
     else if (Date.now() - quietSince >= quietMs) return;
     await page.waitForTimeout(100);
   }
-  throw new Error("Supabase requests still in flight after " + timeout + " ms");
+  // Say what kept it busy (method and path only), so a CI log is enough to diagnose it.
+  const now = Date.now();
+  const open = [...page.__pending.values()].map((s) => s.replace(/@(\d+)$/, (_, t) => `(open ${now - Number(t)} ms)`));
+  throw new Error(`Supabase requests still in flight after ${timeout} ms; ${page.__seen - seen} sent meanwhile; open now: ${open.join(", ") || "none"}`);
 }
 
 export const test = base.extend({
