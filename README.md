@@ -321,6 +321,7 @@ The client library is vendored at `assets/vendor/supabase-2.58.0.js`, so there's
 - `20261116100000_security_notes.sql`: comments explaining why `member_directory()` and `find_member()` are SECURITY DEFINER, and an explicit deny-all policy on `invites`.
 - `20261116120000_open_google_signin.sql`: open Google sign-up with its checks and the invite-only switch, the blocklist, 18 and over, blocks (`member_blocks`, `my_blocks()`) and reports (`member_reports`), and the directory and request rules that go with them (see *Prototype, invite only*).
 
+- `20261124120000_staging_test_accounts.sql`: **staging only, never applied to production.** Two settings, both off by default (`allow_test_accounts`, `test_email_domain`), that let staging accept email-and-password test members on one test domain; production keeps them off and its Email sign-in provider disabled.
 - `20261201193316_profile_hardening.sql`: signed-out visitors lose all access to `profiles`; the database keeps `created_at` and sets `age` from the date of birth, whatever the browser sends; the age check runs 16 to 120 (it stopped at 80, while sign-up accepts people up to 100); length limits on profile text and lists; photo and LinkedIn addresses must be `https://`.
 
 The three 16 Nov files were applied together on 16 Nov 2026, as one migration named `sprint_spots_security_notes_open_google_signin`. **To apply a migration by hand:** Supabase → SQL editor → paste the file's contents → *Run*. Each file is safe to run twice.
