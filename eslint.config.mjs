@@ -37,6 +37,11 @@ export default [
     },
   },
   {
+    // Helper scripts bundled with the project skill (.claude/skills): Node, plus page.evaluate code
+    files: [".claude/skills/**/*.mjs"],
+    languageOptions: { ecmaVersion: 2023, sourceType: "module", globals: { ...globals.node, ...globals.browser, Mori: "readonly" } },
+  },
+  {
     // Playwright tests (and the phrase crawler) also hold code that runs in the page (page.evaluate)
     files: ["tests/**/*.spec.mjs", "tools/i18n/extract.mjs"],
     languageOptions: { globals: { ...globals.browser, Mori: "readonly" } },

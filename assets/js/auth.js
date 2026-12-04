@@ -15,6 +15,18 @@
   const root = document.documentElement;
   root.classList.add("js");
 
+  /* ---------- Never inside another site's frame ----------
+     GitHub Pages can't send the header that forbids framing, so the page checks for itself:
+     inside another site's frame it hides and asks to be the whole window (stops clickjacking,
+     where a hidden SandBox page is laid over another site's buttons). */
+  (function refuseFraming() {
+    let framed;
+    try { framed = window.top !== window.self && window.top.location.origin !== location.origin; } catch (e) { framed = true; }
+    if (!framed) return;
+    root.style.setProperty("display", "none", "important");
+    try { window.top.location.replace(location.href); } catch (e) { /* the frame's sandbox forbids it: the page stays hidden */ }
+  })();
+
   /* ---------- Storage: localStorage + parsed-value cache + memory fallback ---------- */
   const memory = {};
   const cache = new Map();
@@ -77,6 +89,7 @@
   /* ---------- Session ---------- */
   const SESSION_KEY = "mori.session.v1";
   const SIGNED_IN_KEY = "mori.justSignedIn"; // set by sign-in, onboarding and the guest demo; the homepage's opening plays once on it
+  const VISIT_KEY = "mori.inVisit";
   const ACCOUNTS_KEY = "mori.accounts.v1";
   const PENDING_DRAFT_KEY = "mori.pendingOnboardingDraft";
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -217,8 +230,22 @@
       return session;
     },
 
-    /** Forget the local session (Supabase sign-out is handled by db.js). */
-    clearSession() { Mori.store.remove(SESSION_KEY); },
+    /**
+     * Forget the local session (Supabase sign-out is handled by db.js). Signing out on purpose
+     * ({ forget: true }) also clears what this browser kept for a member: cached projects,
+     * documents, messages, other members' details and settings (they sync back at the next
+     * sign-in). Demo accounts keep theirs: this browser holds their only copy.
+     */
+    clearSession({ forget = false } = {}) {
+      const s = Mori.auth.session();
+      if (forget && s && s.provider === "google") {
+        Mori.store.clearUser();
+        const accounts = Mori.store.read(ACCOUNTS_KEY, {});
+        if (accounts[s.id]) { delete accounts[s.id]; Mori.store.write(ACCOUNTS_KEY, accounts); }
+      }
+      Mori.store.remove(SESSION_KEY);
+      if (forget) try { [SIGNED_IN_KEY, VISIT_KEY].forEach((k) => sessionStorage.removeItem(k)); } catch (e) { /* storage blocked */ }
+    },
 
     /** Redirect visitors who shouldn't be on this page yet. */
     guard(kind) {
@@ -283,11 +310,17 @@
     link.setAttribute("fetchpriority", "high");
     document.head.appendChild(link);
   } catch (e) { /* the stylesheet will ask for it */ }
+  // The other theme's image is 230–400 KB and most visits never switch. A computer on a good
+  // connection fetches it once the page is idle; a phone, or anyone saving data, only when they
+  // reach for the light/dark switch (setTheme waits up to 0.35 s for it).
+  const otherTheme = () => (root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  const reach = (e) => { if (e.target.closest && e.target.closest("[data-theme-toggle]")) Mori.warmAura(otherTheme()); };
+  ["pointerover", "pointerdown", "focusin"].forEach((type) => document.addEventListener(type, reach, { passive: true }));
   window.addEventListener("load", () => {
-    const saveData = navigator.connection && navigator.connection.saveData;
-    if (saveData) return;
+    const c = navigator.connection || {};
+    if (c.saveData || /(^|-)[23]g$/.test(c.effectiveType || "") || window.matchMedia("(hover: none), (max-width: 760px)").matches) return;
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
-    idle(() => Mori.warmAura(root.getAttribute("data-theme") === "dark" ? "light" : "dark"));
+    idle(() => Mori.warmAura(otherTheme()));
   }, { once: true });
   window.addEventListener("pageshow", applyTheme);
   document.addEventListener("prerenderingchange", applyTheme);
@@ -303,7 +336,6 @@
      (sign-in, the end of onboarding and the guest demo set a flag), never on a
      reload. About 2.5 s: the welcome fades in at the centre, then glides up
      while everything else rises into place (home.js). */
-  const VISIT_KEY = "mori.inVisit";
   const session = (fn) => { try { return fn(); } catch (e) { return null; } };
   if (s && s.onboarded && root.getAttribute("data-auth") === "required") {
     const justIn = session(() => sessionStorage.getItem(SIGNED_IN_KEY)) === "1";
@@ -339,7 +371,16 @@
   window.addEventListener("pagereveal", quietTransition);
 
   const kind = root.getAttribute("data-auth");
-  if (kind) Mori.auth.guard(kind);
+  if (kind) {
+    Mori.auth.guard(kind);
+    /* A member's page never stays on screen for someone else: signing out (or into another
+       account) in another tab, or coming back to this page with the Back button after signing
+       out, loads it again, and the guard above sends the visitor on. */
+    const shownTo = (Mori.auth.session() || {}).id || null;
+    const recheck = () => { if (((Mori.auth.session() || {}).id || null) !== shownTo) location.reload(); };
+    window.addEventListener("storage", (e) => { if (e.key === SESSION_KEY || e.key === null) recheck(); });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) recheck(); });
+  }
   // The landing page, for someone already signed in on this browser: straight to their homepage
   // (or wherever ?next= points). Not while Google is returning, or just after signing out.
   else if (pageName() === "index" && Mori.auth.isSignedIn() && !params.has("code") && !params.has("signedout") && params.get("auth") !== "callback") {

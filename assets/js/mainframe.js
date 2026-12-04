@@ -43,7 +43,7 @@
   /** The five rungs: full up to the project's rung, part-filled for the share of the next rung's proof that's done. */
   const rungBar = (p, g) => `<span class="pl-ladderbar wg-ladderbar" aria-hidden="true">${[1, 2, 3, 4, 5].map((r) => `<i><b style="width:${r <= p.rung ? 100 : r === g.next && g.total ? Math.round((g.done / g.total) * 100) : 0}%"></b></i>`).join("")}</span>`;
   const empty = (text, section, cta) => `<div class="wg-empty"><p>${text}</p>${section ? `<button class="btn btn--sm" type="button" data-wgo="${section}">${cta || "Open"}</button>` : ""}</div>`;
-  const dayLabel = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(Mori.i18n.loc("en-US"), { month: "short", day: "numeric" }); };
+  const dayLabel = (iso) => Mori.ui.dayLabel(iso, { year: false });
   const daysTo = (iso) => { const [y, m, d] = iso.split("-").map(Number); const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((new Date(y, m - 1, d) - t) / 864e5); };
   function spark(points, w = 120, h = 34) {
     const vals = points.map((x) => Number(x.v) || 0);

@@ -30,11 +30,11 @@
     </section>`;
   const enc = encodeURIComponent;
   const pad = (n) => String(n).padStart(2, "0");
-  const isoOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const isoOf = Mori.ui.isoDay;
   const inDays = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return isoOf(d); };
   const todayISO = () => inDays(0);
   const nowHM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-  const dayLabel = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(Mori.i18n.locale, { day: "numeric", month: "short" }); };
+  const dayLabel = (iso) => Mori.ui.dayLabel(iso, { year: false });
   const L = () => Mori.i18n.locale;
   const weekdayOf = (d) => d.toLocaleDateString(L(), { weekday: "long" });
   const monthOf = (d) => d.toLocaleDateString(L(), { month: "long" });
@@ -507,12 +507,14 @@
   if (W) S.projects().slice(0, 12).forEach((p) => W.load(p.id).catch(() => {}));
   S.sprints.refresh().catch(() => {});
   // The "now" line moves with the clock, and a new day redraws everything.
-  setInterval(() => {
+  const tick = () => {
     const t = $("#todayPanel");
-    if (gliding || (t && t.contains(document.activeElement)) || Mori.modal.isOpen()) return;
-    render(); // a new day: everything
+    if (document.hidden || gliding || (t && t.contains(document.activeElement)) || Mori.modal.isOpen()) return;
+    render(); // a new day: everything (render skips itself when nothing changed)
     refreshToday();
-  }, 60000);
+  };
+  setInterval(tick, 60000);
+  document.addEventListener("visibilitychange", tick);
 
   /* Click + keyboard */
   document.addEventListener("click", (e) => {

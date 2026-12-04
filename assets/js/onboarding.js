@@ -72,7 +72,7 @@
 
   // Born at least 18 years ago (the database refuses anyone younger), at most 100.
   const today = new Date();
-  const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const isoDay = Mori.ui.isoDay;
   const MAX_BIRTH = isoDay(new Date(today.getFullYear() - S.MIN_AGE, today.getMonth(), today.getDate()));
   const MIN_BIRTH = isoDay(new Date(today.getFullYear() - 101, today.getMonth(), today.getDate() + 1));
   const isSpecialty = (v) => D.specialties.includes(v);
@@ -547,7 +547,7 @@
   $("#obSignOut").addEventListener("click", async () => {
     loader.show("Signing out", "See you soon…");
     await Promise.race([db.signOut(), new Promise((r) => setTimeout(r, 1500))]);
-    Mori.auth.clearSession();
+    Mori.auth.clearSession({ forget: true });
     location.replace(Mori.href("./?signedout=1"));
   });
 

@@ -60,7 +60,7 @@
   const bar = (p, cls = "") => `<span class="wg-bar ${cls}"><i style="width:${Math.max(0, Math.min(100, p))}%"></i></span>`;
   const checkbox = (attrs, on, text, sub = "") => `<label class="tool-check"><input type="checkbox" ${attrs} ${on ? "checked" : ""}><span class="task-box">${icon("check")}</span><span class="tool-check-text">${text}${sub ? `<span class="meta">${sub}</span>` : ""}</span></label>`;
   const removeBtn = (attrs, labelText) => `<button class="icon-btn tool-x" type="button" ${attrs} aria-label="${esc(labelText)}" title="${esc(labelText)}">${icon("trash")}</button>`;
-  const dayLabel = (iso) => { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString(Mori.i18n.loc("en-US"), { day: "numeric", month: "short", year: y === new Date().getFullYear() ? undefined : "numeric" }); };
+  const dayLabel = (iso) => Mori.ui.dayLabel(iso);
   const fmtNum = (n) => new Intl.NumberFormat(Mori.i18n.loc("en-US"), { maximumFractionDigits: 2 }).format(Number(n) || 0);
   const memberOf = (p, id) => K.teamOf(p).find((m) => m.id === id) || null;
   const gtmItems = (ws) => P.gtm.flatMap((g, gi) => g.items.map((text, ii) => ({ key: `g${gi}.${ii}`, text, group: g.group }))).concat(ws.gtm.custom.map((c) => ({ key: c.id, text: c.text, group: c.group || "Your items", custom: true })));
@@ -512,7 +512,7 @@
      members see that the list isn't in yet. [BRAYDEN: real list later]
      ===================================================================== */
   const navFilters = {};
-  const rupiah = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
+  const rupiah = Mori.ui.rupiah;
   function renderPrograms(view, { pid, p, ws }) {
     const all = Mori.auth.isGuest() && Mori.sample ? Mori.sample.programs : [];
     const f = navFilters[pid] || (navFilters[pid] = { rung: String(p.rung), sector: "", region: "" });

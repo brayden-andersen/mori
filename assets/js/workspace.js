@@ -34,7 +34,7 @@
   const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
   const int = (v, lo, hi, fallback) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback; };
   const pad = (n) => String(n).padStart(2, "0");
-  const isoDay = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const isoDay = Mori.ui.isoDay;
 
   /* ---------- Shape ---------- */
   const MAX_ROWS = 6;

@@ -64,10 +64,18 @@
     return true;
   }
 
-  /** The translation of one phrase, or null. */
+  /** The translation of one phrase, or null (remembered: lists redraw the same phrases often). */
+  const memo = new Map();
   function lookup(text) {
     if (!exact) return null;
     const key = norm(text);
+    if (memo.has(key)) return memo.get(key);
+    const out = find(key);
+    if (memo.size > 5000) memo.clear();
+    memo.set(key, out);
+    return out;
+  }
+  function find(key) {
     if (!key || !/[A-Za-z]/.test(key)) return null;
     const out = exact.get(key);
     if (out != null) return out;
@@ -160,11 +168,11 @@
   const doneText = new WeakMap();
   const doneAttr = new WeakMap();
 
-  function textNode(n) {
+  function textNode(n, checked) {
     const v = n.nodeValue;
     if (!v || doneText.get(n) === v) return;
     const p = n.parentElement;
-    if (!p || p.closest(NO)) { doneText.set(n, v); return; }
+    if (!p || (!checked && p.closest(NO))) { doneText.set(n, v); return; }
     const out = lookup(v);
     if (out != null) {
       const lead = v.match(/^\s*/)[0];
@@ -190,16 +198,18 @@
     if (node.nodeType !== 1) return;
     if (node.matches(NO)) { if (node.matches("textarea")) attrs(node); return; }
     attrs(node);
+    const blocked = !!(node.parentElement && node.parentElement.closest(NO)); // inside a document, code…
     const tw = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
       acceptNode(n) {
         if (n.nodeType === 1 && n.matches(NO)) { if (n.matches("textarea")) attrs(n); return NodeFilter.FILTER_REJECT; }
         return NodeFilter.FILTER_ACCEPT;
       },
     });
-    for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (n.nodeType === 3) textNode(n); else attrs(n); }
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (n.nodeType === 3) textNode(n, !blocked); else attrs(n); }
   }
 
   function load(dict) {
+    memo.clear();
     exact = new Map();
     digits = new Map();
     patterns = [];

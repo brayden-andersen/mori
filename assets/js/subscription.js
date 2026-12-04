@@ -16,7 +16,7 @@
   const CURRENT = "explorer";
   let billing = "monthly";
 
-  const rupiah = (n) => "Rp " + new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.round(n));
+  const rupiah = Mori.ui.rupiah;
 
   function priceHTML(t) {
     if (!t.monthly) return `<span class="plan-price"><b>Free</b></span><span class="plan-per">for as long as you like</span>`;

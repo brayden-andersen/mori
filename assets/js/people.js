@@ -539,5 +539,5 @@
     if (Mori.modal.isOpen("requestsModal")) renderRequests();
   });
 
-  Mori.people = { openMember, openConnections, openRequests, message, linkButtons, factPills, whereLine, busy, fail, confirmTap, signInAgain, profileUrl, copyProfile, shareBtn };
+  Mori.people = { HUES, roleLabel, openLabel, openMember, openConnections, openRequests, message, linkButtons, factPills, whereLine, busy, fail, confirmTap, signInAgain, profileUrl, copyProfile, shareBtn };
 })();

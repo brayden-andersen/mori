@@ -809,6 +809,10 @@
   };
 
   async function onConnection(payload) {
+    if (payload && payload.eventType === "DELETE") {
+      const gone = payload.old && payload.old.id;
+      if (gone && !network.links().some((l) => l.id === gone)) return; // someone else's connection
+    }
     const row = payload && payload.new && payload.new.id ? Mori.db.linkFromRow(payload.new) : null;
     const before = row ? (network.links().find((l) => l.id === row.id) || {}).status : null;
     await network.refresh({ force: true }).catch(() => {});

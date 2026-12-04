@@ -103,15 +103,6 @@
 @keyframes ta-out{ from{ opacity:1 } to{ opacity:0 } }
 .ta-note{ justify-self:end; width:86%; margin:0; padding:10px 12px; border-radius:14px 14px 4px 14px; font-size:11.5px; line-height:1.45; color:var(--ink-2); animation: ta-up .45s var(--ease-out) both .35s }
 
-/* Network: accept, then talk */
-.ta-accept{ animation: ta-press .45s ease both .8s }
-.ta-chat{ display:grid; gap:6px; padding:0 2px }
-.ta-bub{ justify-self:start; max-width:80%; margin:0; padding:7px 11px; border-radius:14px 14px 14px 4px; font-size:11.5px; background:#ffffff; border:1px solid rgba(26,28,31,.08); box-shadow: 0 4px 12px rgba(26,28,31,.05);
-  animation: ta-up .4s var(--ease-out) both; animation-delay: calc(1.25s + var(--d) * .65s) }
-.ta-bub--me{ justify-self:end; border-radius:14px 14px 4px 14px; color:#ffffff; background:#1a1c1f; border-color:#1a1c1f }
-.ta-typing{ display:flex; gap:3px; padding:10px 12px }
-.ta-typing i{ width:5px; height:5px; border-radius:50%; background: var(--subtle); animation: ta-hop 1s ease-in-out infinite; animation-delay: calc(var(--k) * .15s) }
-@keyframes ta-hop{ 0%, 60%, 100%{ translate:0 0 } 30%{ translate:0 -3px } }
 
 /* Network: your profile */
 .ta-pf{ overflow:hidden; animation: ta-up .45s var(--ease-out) both .1s }

@@ -41,7 +41,7 @@
      The slides' pictures: small, quiet demos of the real thing
      ===================================================================== */
   const av = (txt, tone, size = 34) => `<i class="ta-av ta-av--${tone}" style="--s:${size}px">${esc(txt)}</i>`;
-  const rupiah = (n) => "Rp " + new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Math.round(n));
+  const rupiah = Mori.ui.rupiah;
   const cursor = `<i class="ta-cursor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6.2 1.6L10 19z"/></svg></i>`;
   const me = () => S.me() || {};
 
