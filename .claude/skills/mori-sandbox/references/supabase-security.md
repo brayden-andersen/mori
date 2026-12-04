@@ -19,7 +19,22 @@ Gate 1 branch.
   16 Nov changes are one combined migration in production but three files in the repo). Never
   `supabase db push` to production. Aligning them (`supabase migration repair` or renaming files)
   needs his approval.
-- **Staging** (when it exists) is where tests and new migrations go first. See `docs/staging.md` and ADR-003.
+- **Staging** is `nyleklkzwxglskfzcphc` ("sandbox-staging", us-west-2, Free; created 27 Nov 2026,
+  schema applied 4 Dec 2026). Tests and new migrations go there first. See `docs/staging.md` (Gate 1
+  branch) and ADR-003. Its six GitHub secrets are set. Writes and migrations there don't need
+  production-level approval, but `apply_migration` still shows Brayden an approval prompt for
+  "destructive" statements (drops, revokes) that times out after ~4 minutes if he's away: tell him
+  to watch for it before you send.
+  - It has all 18 migrations: the 17 in `supabase/migrations/` on demo/revamp plus
+    `20261124120000_staging_test_accounts.sql` (Gate 1 branch only, not in production). Its
+    `supabase_migrations.schema_migrations` rows carry the repo file versions, so
+    `supabase db push` (the e2e workflow) only applies new files.
+  - Checked against production on 4 Dec (catalog fingerprints of columns, constraints, policies,
+    functions, triggers, grants, column grants, RLS flags, indexes, buckets, Realtime tables, schema
+    grants): identical apart from the test-account setting (2 columns, 1 constraint, the extended
+    `check_signup`). The advisor shows only the 3 intended definer functions.
+  - `private.signup_settings` there: invite_only false; test accounts off until Brayden runs the
+    switch (docs/staging.md step 5).
 
 ## Model at a glance (production, read 24 Nov 2026)
 

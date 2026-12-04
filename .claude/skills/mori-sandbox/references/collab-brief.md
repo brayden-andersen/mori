@@ -60,11 +60,10 @@ it's up to date).
 
 ## Waiting on Brayden
 
-- **Staging:**
-  - create `sandbox-staging` (Free, us-east-2) and turn on email auth there
-  - run one line of SQL to enable test accounts
-  - add 6 GitHub secrets (`STAGING_SUPABASE_URL`, `STAGING_ANON_KEY`, `STAGING_SERVICE_ROLE_KEY`, `STAGING_DB_PASSWORD`, `SUPABASE_ACCESS_TOKEN`, `TEST_USER_PASSWORD`)
-  - send the staging ref (never keys)
+- **Staging:** created (`nyleklkzwxglskfzcphc`, us-west-2), 6 secrets set, schema applied and
+  checked against production (4 Dec 2026). Left for Brayden: confirm Email auth is on there, and run
+  the test-account switch (docs/staging.md step 5). Then the e2e workflow can run (it reaches
+  GitHub's default branch only when PR #5 merges; until then it runs on pull requests to `main`).
 - **Decisions and approvals:**
   - D-01 (gate order), D-04 (ADR-003)
   - approve the baseline doc and the Word-export fixture
