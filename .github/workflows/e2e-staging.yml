@@ -66,8 +66,9 @@ jobs:
         if: steps.cfg.outputs.ready == 'true'
         run: |
           [ "${{ steps.cfg.outputs.ref }}" != "$PRODUCTION_REF" ] || { echo "::error::Refusing production"; exit 1; }
-          supabase link --project-ref "${{ steps.cfg.outputs.ref }}" --password "$STAGING_DB_PASSWORD"
-          supabase db push --password "$STAGING_DB_PASSWORD"
+          supabase link --project-ref "${{ steps.cfg.outputs.ref }}"
+          # Recent CLI versions push to the local database unless told to use the linked project.
+          supabase db push --remote --password "$STAGING_DB_PASSWORD"
 
       - name: Seed test members
         if: steps.cfg.outputs.ready == 'true'
