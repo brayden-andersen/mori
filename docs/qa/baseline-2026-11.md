@@ -12,7 +12,35 @@ failures here are expected: they are what Gates 2–4 fix.
 - Tests marked `test.fail()` encode a known baseline failure. While the gap remains, they report
   "baseline: known failure". When a later gate fixes it, they error until the marker is removed.
 
-## Summary
+## Update, 4 December 2026: run on staging, and the gaps that could be closed
+
+Staging (`nyleklkzwxglskfzcphc`) now exists, so the suite ran on real signed-in test members, in
+Chromium, WebKit and a Chromium phone, against the live site's code (release 18, merged into this
+branch). First green run: **54 of 54 tests**, no flaky results, and `rls-check` **28 of 28**; then
+repeated on the same code to check it holds.
+
+| Gap | Was | Now | Test |
+|---|---|---|---|
+| 1. Saves after removal or deletion look successful | Fail | **Fixed.** A save to a project you can't see any more fails with "This project isn’t available any more", the planner shows that state, and this browser drops what it kept of the project. A change to a project the page hasn't loaded is refused too. | E2E-04 (×2), E2E-09 |
+| 2. A failed save reverts the change | Fail | **Better.** A save whose connection drops is retried after 0.6, 1.8 and 5.4 s before anything is undone. A save that fails for good is still undone, with a message (an outbox that keeps it is Gate 4). | E2E-05 (dropped connection) |
+| 3. Editing a task that was just deleted | Fail | **Fixed.** The member is told; the delete stands (ADR-002). | E2E-06 |
+| 4. Pending changes can't survive a reload | Fail | **Better.** Closing or reloading the tab while a save is on its way asks first. Surviving a crash needs the Gate 4 outbox. | (manual) |
+| 5. Teammates' edits only appear on refresh | Fail | Unchanged: 20 s, on returning to the tab, or on reload. Live updates are Gate 3. | E2E-03 (after reload) |
+| 6. Two people editing one document | Fail | Unchanged: Gate 2 (D-02). A document deleted meanwhile is no longer reported as saved: the editor keeps the text and says why. | E2E-09 (document) |
+| 7. Sign-out leaves project data | Fail | **Fixed** in release 18. | A-02 |
+| 8. A removed co-founder's open tab keeps the project | Fail | **Fixed** with gap 1: the tab shows "This project isn’t available" at the next save or the next 20 s check, and the cached copy is dropped. | E2E-04 |
+
+Also added: the MORI Network as real members (E2E-07): a message from a connection arrives live;
+only connections can message each other; a request accepted in the app lets two members message;
+a block hides both members from each other and refuses requests between them. And a sync timeout
+now names the requests still open, so a CI log is enough to diagnose it.
+
+What the first runs got wrong (all in the tests, none in the site): checking a phone before its
+workspace had loaded; acting before a new teammate's page had loaded the project; counting requests
+a navigation had abandoned; changing only the `#` of an address, which doesn't reload the page;
+and signing in for every test, which hit Supabase Auth's rate limit.
+
+## Summary (November baseline, kept for the record)
 
 | ID | Scenario | Baseline | Basis | Test |
 |---|---|---|---|---|
@@ -98,6 +126,6 @@ The Gate 2 editor must reproduce this output, or explain each difference.
 
 ## Not yet run, and why
 
-The authenticated suite (`tests/e2e`, 12 tests × 3 browsers) needs the staging project
+*Superseded on 4 Dec 2026: see the update at the top.* The authenticated suite (`tests/e2e`, 12 tests × 3 browsers) needed the staging project
 (`docs/staging.md`, steps for Brayden). Once it exists, the first run of the e2e-staging workflow
 turns the **Code** rows above into **Run** rows, and the report goes in `reports/`.
