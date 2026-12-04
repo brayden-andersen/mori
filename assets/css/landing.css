@@ -53,7 +53,7 @@
 .legal a:hover{ text-decoration:underline }
 .switch-line{ margin:4px 0 0; font-size:14px; color:var(--muted) }
 
-.l-hero-copy, .hero-art{ transform-origin: 50% 30% }
+.l-hero-copy{ transform-origin: 50% 30% }
 
 /* Hero without the product preview: one centred column, with the moving
    features (the marquee) right under "New to Sandbox?". Layout only. */
@@ -65,58 +65,12 @@
    paragraphs in a row keep their spacing. Layout only. */
 .l-section.l-page-top{ padding-top: calc(var(--navH) + 64px) }
 .l-lead + .l-lead{ margin-top:14px }
-.l-hero.is-receding .l-hero-copy, .l-hero.is-receding .hero-art{ will-change: transform, opacity }
+.l-hero.is-receding .l-hero-copy{ will-change: transform, opacity }
 
-/* Floating product preview */
-.hero-art{ position:relative; height:610px }
-.art-lines{ position:absolute; inset:0; width:100%; height:100%; overflow:visible }
-.art-lines path{ fill:none; stroke:url(#artLine); stroke-width:1.5; stroke-dasharray:3 8; animation: dash-flow 16s linear infinite }
-@keyframes dash-flow{ to{ stroke-dashoffset:-220 } }
-.fc{
-  position:absolute; border-radius:18px; padding:16px;
-  background: linear-gradient(to bottom right, rgba(244,244,246,.9), rgba(255,255,255,.95)); border:1px solid rgba(39,39,42,.30);
-  box-shadow: 0 22px 44px rgba(26,28,31,.10), 0 2px 6px rgba(26,28,31,.05);
-  translate: calc(var(--px,0) * var(--depth,16px)) calc(var(--py,0) * var(--depth,16px));
-  animation: pop-in .9s var(--ease-spring) both, float var(--float,7s) ease-in-out infinite;
-  animation-delay: var(--pop,0s), var(--delay,0s);
-}
-.fc--main{ width:330px; left:50%; top:50%; margin:-152px 0 0 -165px; padding:20px; z-index:2; --depth:12px; --pop:.35s; --float:8s;
-  background: linear-gradient(to bottom right, rgba(255,255,255,.88), rgba(255,255,255,.97)) }
-.fc--match{ width:228px; right:-14px; top:26px; z-index:3; --depth:30px; --pop:.6s; --delay:-2s }
-.fc--msg{ width:258px; left:-18px; bottom:4px; z-index:3; --depth:24px; --pop:.75s; --delay:-4s }
-.fc--badge{ width:232px; right:-6px; bottom:44px; z-index:1; --depth:40px; --pop:.9s; --delay:-1s; display:flex; align-items:center; gap:12px }
-.fc h4{ margin:12px 0 2px; font-size:17px }
-.fc-top{ display:flex; align-items:center; justify-content:space-between; gap:8px }
-.fc-top .chip{ margin:0 }
-.fc-live{ display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:500; color:#535353 }
-.fc .ladder-bar{ margin:12px 0 14px }
-.fc-row{ display:flex; align-items:center; gap:14px; padding-top:14px; border-top:1px solid #f2f2f3 }
-.fc-cap{ font-size:11.5px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--subtle) }
-.fc .caption{ margin-top:4px; font-size:13px; color:#55575b; font-style:italic }
-.fc-team{ display:flex; align-items:center; gap:10px; margin-top:14px }
-.fc-kicker{ display:flex; align-items:center; gap:7px; font-size:11.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:#787878 }
-.spark{ width:8px; height:8px; border-radius:2px; background: var(--brand-grad); animation: spin 3s linear infinite }
-.fc-person{ display:flex; align-items:center; gap:10px; margin:10px 0 }
-.fc-person b{ display:block; font-size:14px }
-.fc-person .meta{ font-size:12px }
-.fc--match .chip{ margin-top:2px }
-.bubble{ padding:10px 12px; border-radius:4px 14px 14px 14px; background:#fff; border:1px solid #e8e8e8; font-size:13px; line-height:1.45; color:var(--ink-2); transition: opacity .3s ease, transform .45s var(--ease-out) }
-.bubble.is-out{ opacity:0; transform: translateY(6px) }
-.fc--badge b{ display:block; font-size:14px }
-.fc--badge .meta{ font-size:12px }
+/* The award tile in the product mock-up */
 .badge-ico{ position:relative; overflow:hidden; width:44px; height:44px; border-radius:14px; flex:0 0 auto; display:grid; place-items:center; color:#fff; background: linear-gradient(135deg, #afafaf, #a9a9a9); box-shadow: 0 10px 20px -8px rgba(169,169,169,.8) }
 .badge-ico svg{ width:22px; height:22px }
 .badge-ico::after{ content:""; position:absolute; inset:0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%); transform: translateX(-120%); animation: sheen 3.6s ease-in-out infinite }
-.float-chip{
-  position:absolute; display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border-radius:999px; font-size:12.5px; font-weight:600; color:#2a2c2f;
-  background: rgba(255,255,255,.92); border:1px solid rgba(39,39,42,.30); box-shadow: var(--panel-shadow);
-  translate: calc(var(--px,0) * var(--depth,50px)) calc(var(--py,0) * var(--depth,50px));
-  animation: pop-in .8s var(--ease-spring) both, float 6s ease-in-out infinite; animation-delay: var(--pop,1s), var(--delay,0s);
-}
-.float-chip i{ width:7px; height:7px; border-radius:50%; background: var(--c) }
-.fcp--1{ left:-10px; top:86px; --depth:56px; --pop:1.05s; --delay:-1s }
-.fcp--2{ left:30%; top:36px; --depth:-40px; --pop:1.15s; --delay:-3s }
-.fcp--3{ left:54%; bottom:-14px; --depth:48px; --pop:1.25s; --delay:-2s }
 
 /* ---------- Marquee ---------- */
 .marquee{ position:relative; overflow:hidden; padding:4px 0 28px;
@@ -367,7 +321,6 @@
 @media (max-width: 980px){
   .l-links{ display:none }
   .l-hero{ grid-template-columns: 1fr; min-height:0; gap:28px; padding-top: calc(var(--navH) + 36px) }
-  .hero-art{ width:100%; max-width:540px; margin:0 auto }
   .l-split, .l-feature, .l-ladder, .l-who{ grid-template-columns: 1fr; gap:32px }
   .l-feature--rev > :first-child{ order:0 }
   /* Story: one column. Without pinning, each step sits above its screen. */
@@ -407,12 +360,6 @@
   .l-actions .btn{ padding:8px 14px }
   .l-title{ font-size: clamp(36px, 10.5vw, 46px) }
   .l-lead{ font-size:16px }
-  .hero-art{ height:520px }
-  .fc--main{ width:286px; margin:-132px 0 0 -143px; padding:18px }
-  .fc-team{ display:none }
-  .fc--match{ width:200px; top:-8px; right:-10px }
-  .fc--msg{ width:226px; left:-10px; bottom:-6px }
-  .fc--badge, .float-chip{ display:none }
   .orbit{ width:290px; height:290px }
   .constellation{ height:320px }
   .orbit-tag{ max-width:190px }

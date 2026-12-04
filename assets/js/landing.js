@@ -4,7 +4,7 @@
    • "Join now" / "Sign in" / any [data-gate] open the auth modal
    • "Continue with Google" signs in through Supabase (or the demo sheet when
      Supabase isn't available) behind a full-screen loading screen
-   • New members go to onboarding.html; returning members to their start page
+   • New members go to onboarding; returning members to their start page
    • Scroll scenes: the hero recedes and "How Sandbox works" pins while its
      three steps play
    • Interactive milestone ladder, section scroll-spy
@@ -27,7 +27,7 @@
       session.onboarded ? "Opening your Sandbox…" : "Let’s set up your profile…"
     );
     Mori.auth.markSignedIn();
-    location.replace(Mori.auth.landingUrl(session));
+    location.replace(Mori.href(Mori.auth.landingUrl(session)));
   }
   const rememberRole = (role) => {
     try { role ? sessionStorage.setItem("mori.joinRole", role) : sessionStorage.removeItem("mori.joinRole"); } catch (e) { /* ignore */ }
@@ -95,7 +95,7 @@
     }
   }
 
-  /** Google sent the member back here (index.html?auth=callback&code=…). */
+  /** Google sent the member back here (./?auth=callback&code=…). */
   async function finishRedirect() {
     const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
     const problem = params.get("error_description") || hash.get("error_description") || params.get("error") || hash.get("error");
@@ -137,7 +137,7 @@
     if (Mori.modal.isOpen()) Mori.modal.close({ restoreFocus: false });
     loader.show("Opening the demo", "Setting up a sample founder, members and projects…");
     Mori.auth.startGuest();
-    location.replace(Mori.auth.nextUrl("home.html"));
+    location.replace(Mori.href(Mori.auth.nextUrl("home")));
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-guest]");
@@ -148,7 +148,7 @@
   if (params.get("demo") === "1") startDemo(); // linked from the public pages
   // "Ask for one" after a refused sign-up goes to the contact address when there is one, else the Contact page.
   const ask = $("#refusedAsk");
-  if (ask) { const mail = (window.MORI_CONFIG || {}).contactEmail; ask.href = mail ? `mailto:${mail}?subject=${encodeURIComponent("SandBox invite")}` : "contact.html"; }
+  if (ask) { const mail = (window.MORI_CONFIG || {}).contactEmail; ask.href = mail ? `mailto:${mail}?subject=${encodeURIComponent("SandBox invite")}` : "contact"; }
 
   $("#demoForm").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -166,8 +166,8 @@
     if (el.matches("[data-signout]")) {
       loader.show("Signing out", "See you soon…");
       Promise.race([db.signOut(), new Promise((r) => setTimeout(r, 1500))]).then(() => {
-        Mori.auth.clearSession();
-        location.replace("index.html?signedout=1");
+        Mori.auth.clearSession({ forget: true });
+        location.replace(Mori.href("./?signedout=1"));
       });
       return;
     }
@@ -193,7 +193,8 @@
     const onIntent = (e) => { if (e.target.closest && e.target.closest("[data-auth], [data-gate]")) warm(); };
     document.addEventListener("pointerover", onIntent, { passive: true });
     document.addEventListener("focusin", onIntent);
-    if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3500 });
+    if (navigator.connection && navigator.connection.saveData) { /* only on intent */ }
+    else if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3500 });
     else setTimeout(warm, 2500);
     if (params.has("signedout")) {
       toast("You’ve signed out. See you soon!", { icon: "logout" });
@@ -219,22 +220,20 @@
     const br = btn.getBoundingClientRect();
     fill.style.setProperty("--fill", Math.max(6, Math.min(100, ((tr.bottom - (br.top + br.height / 2)) / tr.height) * 100)).toFixed(1) + "%");
   }
-  function setRung(n, byUser) {
+  function setRung(n, byUser, first) {
     current = n;
     select.value = String(n);
     const r = D.ladder[n];
     detail.innerHTML = `<h3>Rung ${n} · ${esc(r.stage)}</h3>
       <dl><dt>Proof</dt><dd>${esc(r.proof)}</dd><dt>Typical time</dt><dd>${esc(r.time)}</dd><dt>Toolkit</dt><dd>${esc(r.toolkit)}</dd><dt>Opens</dt><dd>${esc(r.opens)}</dd></dl>`;
-    detail.classList.remove("is-swapping");
-    void detail.offsetWidth;
-    detail.classList.add("is-swapping");
+    if (!first) { detail.classList.remove("is-swapping"); void detail.offsetWidth; detail.classList.add("is-swapping"); }
     $$(".rung", list).forEach((b) => {
       const k = Number(b.dataset.rung);
       b.classList.toggle("is-active", k === n);
       b.classList.toggle("is-reached", k < n);
       b.setAttribute("aria-pressed", String(k === n));
     });
-    placeFill();
+    if (first) requestAnimationFrame(placeFill); else placeFill();
     if (byUser) { touched = true; stop(); }
   }
   const start = () => { if (!timer && !touched && !Mori.motion.reduced()) timer = setInterval(() => setRung((current + 1) % 6), 2800); };
@@ -246,7 +245,7 @@
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(([en]) => (en.isIntersecting ? start() : stop()), { threshold: 0.35 }).observe($("#ladder-viz"));
   }
-  setRung(0);
+  setRung(0, false, true);
 
   // The dots travelling along the constellation's lines (SVG animation) only run while it's on screen.
   const constellation = $(".const-lines");
@@ -277,10 +276,9 @@
     queue();
   }
 
-  // The hero recedes: its words sink and fade (a product preview, if there is one, drifts after them).
+  // The hero recedes: its words sink and fade.
   const hero = $(".l-hero");
   const heroCopy = $(".l-hero-copy");
-  const heroArt = $(".hero-art");
   if (!calm && hero && heroCopy) scenes.push({
     el: hero, last: -1,
     update(y) {
@@ -290,10 +288,6 @@
       hero.classList.toggle("is-receding", p > 0 && p < 1);
       heroCopy.style.opacity = p ? String(Math.max(0, 1 - p * 1.25)) : "";
       heroCopy.style.transform = p ? `translate3d(0, ${(p * 90).toFixed(1)}px, 0) scale(${(1 - p * 0.06).toFixed(4)})` : "";
-      if (heroArt) {
-        heroArt.style.opacity = p ? String(Math.max(0, 1 - p * 1.05)) : "";
-        heroArt.style.transform = p ? `translate3d(0, ${(p * 40).toFixed(1)}px, 0) scale(${(1 - p * 0.05).toFixed(4)})` : "";
-      }
     },
   });
 
@@ -338,7 +332,7 @@
     window.addEventListener("resize", measure);
     window.addEventListener("load", measure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-    measure();
+    requestAnimationFrame(measure);
   }
 
   /* ---------- Scroll-spy for the section links ---------- */

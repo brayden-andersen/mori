@@ -40,6 +40,9 @@
     if (!error) return;
     const e = new Error(error.message || String(error));
     e.code = error.code; // e.g. "23505" when a request between two members already exists
+    // No database code and a network-sounding message: the request never got an answer (a dropped
+    // connection, a timeout). Saves retry these before giving up.
+    e.transient = !error.code && /fetch|network|load failed|timed? ?out|abort|ECONN|socket/i.test(e.message);
     throw e;
   };
   const https = (url) => (/^https:\/\//i.test(url || "") ? url : "");
@@ -218,10 +221,10 @@
     /** Warm up the library so the sign-in click responds instantly. */
     preload() { if (enabled) client().catch(() => {}); },
 
-    /** Redirects to Google; Supabase sends the member back to index.html?auth=callback. */
+    /** Redirects to Google; Supabase sends the member back to ./?auth=callback. */
     async signInWithGoogle(next) {
       const c = await client();
-      const back = new URL("index.html", location.href);
+      const back = new URL("./", location.href);
       back.searchParams.set("auth", "callback");
       if (next) back.searchParams.set("next", next);
       const { error } = await c.auth.signInWithOAuth({ provider: "google", options: { redirectTo: back.href } });

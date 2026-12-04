@@ -34,7 +34,7 @@
   const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
   const int = (v, lo, hi, fallback) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback; };
   const pad = (n) => String(n).padStart(2, "0");
-  const isoDay = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const isoDay = Mori.ui.isoDay;
 
   /* ---------- Shape ---------- */
   const MAX_ROWS = 6;
@@ -83,6 +83,7 @@
     const sent = Date.now();
     loading[pid] = Mori.db.workspace(pid).then(
       (ws) => {
+        if (ws === null) { S.projectGone(pid); return get(pid); } // no longer readable: the page says so
         if (ws && !saving[pid] && (savedAt[pid] || 0) < sent) {
           const next = normalize(ws);
           if (JSON.stringify(next) !== JSON.stringify(get(pid))) store(pid, next); // only re-draw when a teammate changed something
@@ -106,8 +107,13 @@
     if (!shared() || local.ws) return Promise.resolve(next);
     saving[pid] = (saving[pid] || 0) + 1;
     const settle = () => { saving[pid] -= 1; savedAt[pid] = Date.now(); };
-    return queue(pid, () => Mori.db.changeWorkspace(pid, (latest) => { const w = normalize(latest); w[part] = fn(clone(w[part])); return normalize(w); })).then(
-      (ws) => { settle(); if (ws && !saving[pid]) store(pid, normalize(ws)); return get(pid); },
+    return queue(pid, S.retrying(() => Mori.db.changeWorkspace(pid, (latest) => { const w = normalize(latest); w[part] = fn(clone(w[part])); return normalize(w); }))).then(
+      (ws) => {
+        settle();
+        if (ws === null) { S.projectGone(pid); throw S.goneError(); } // nothing was saved: never report it as saved
+        if (ws && !saving[pid]) store(pid, normalize(ws));
+        return get(pid);
+      },
       (err) => {
         settle();
         if (missing(err)) { local.ws = true; return get(pid); } // keep it in this browser
@@ -173,6 +179,7 @@
 
   /* ---------- Documents ---------- */
   const docsKey = (pid) => "docs." + pid;
+  let docSaving = 0;
   const docLoads = {};
   const allDocs = (pid) => arr(read(docsKey(pid), []));
   function upsert(pid, d) {
@@ -233,8 +240,13 @@
       if (typeof patch.body === "string") clean.body = patch.body.slice(0, 200000);
       upsert(pid, Object.assign({}, cur, clean, { updatedAt: Date.now(), updatedBy: me() }));
       if (!shared() || local.docs) return docs.get(pid, id);
-      const d = await Mori.db.saveDoc(id, clean);
-      if (d) upsert(pid, Object.assign(d, { body: d.body !== undefined ? d.body : clean.body }));
+      docSaving += 1;
+      let d;
+      try { d = await S.retrying(() => Mori.db.saveDoc(id, clean))(); } finally { docSaving -= 1; }
+      if (d === null) { // deleted by a teammate, or you're no longer on the team: the editor keeps the text
+        throw Object.assign(new Error("This document was deleted, or you’re no longer on this project, so your last change wasn’t saved. Copy anything you want to keep."), { code: "doc-gone" });
+      }
+      upsert(pid, Object.assign(d, { body: d.body !== undefined ? d.body : clean.body }));
       return d;
     },
     async remove(pid, id) {
@@ -250,5 +262,7 @@
     get, load, change, normalize, progress, launch, launchOpen, money, fmtMoney, docs, uid, isoDay,
     MAX_ROWS,
     isLocal: () => !shared() || local.ws,
+    /** A workspace or document save is still on its way (state.js asks before the tab closes). */
+    pending: () => docSaving > 0 || Object.keys(saving).some((k) => saving[k] > 0),
   };
 })();

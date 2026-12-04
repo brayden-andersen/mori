@@ -43,7 +43,7 @@ For signed-in members nothing is pre-filled: projects appear once the member dec
 
 ### Colours
 
-The site is shades of grey. Red is kept only where it means something: the logo and the red words on the landing page, *Mainframe* in a project's header, unread dots and counts, overdue markers, errors and delete buttons. The one accent is a dark cherry red (`--cherry` in `mori.css`, lighter in dark mode) on the small icon at the top left of each panel and Mainframe widget. Members choosing text colours in documents keep their colours. The page you're on in the nav shows in full ink on a faint grey pill.
+The site is shades of grey. Red is kept only where it means something: the logo and the red words on the landing page, *Mainframe* in a project's header, unread dots and counts, overdue markers, errors and delete buttons. The one accent is a dark cherry red (`--cherry` in `mori.css`, lighter in dark mode) on the small icon at the top left of each panel and Mainframe widget. Members choosing text colours in documents keep their colours. The page you're on in the nav shows in full ink on a faint grey pill. Icon tiles (the tick for *All caught up* and other empty states) and progress rings are ink: black in light mode, white in dark mode, for contrast.
 
 ### Homepage: the opening
 
@@ -56,6 +56,25 @@ The first homepage after signing in (Google sign-in, the end of sign-up, or open
 - **Dark:** a deep grey base, a faint light grey aura at the top and a stronger MORI red at the bottom; accents become dark, intense versions of the same hues. The logo has a white top half and a red bottom half.
 - **The aura** (both modes) is the original release-5 background, held still: a grey hue at the top left, the MORI red at the bottom right, two large soft layers (a 120px blur) and three faint orbs. It's drawn as images: `tools/make_aura.py` works out those gradients and the blur with full precision and dithers them to 8 bits, writing `assets/img/aura-{light,dark}-{wide,tall}.webp` (2400 × 1500 for desktops, 860 × 1864 for phones in portrait; lossless, about 400 KB and 225 KB). Drawn live, Safari shows such faint gradients in visible steps (Chrome smooths them) and renders large blurs at low resolution; the images look the same in every browser and match Chrome's rendering of the original to within about one colour level. A page asks for its image before the first paint (the base colour shows until it arrives) and fetches the other theme's once idle, so switching is instant. To change the aura's colours, edit `tools/make_aura.py` and run it. The loading screen (signing in, signing out, saving the sign-up answers) carries its own copy of the aura, so it matches the pages in both modes, and it stays on top of the nav during page and theme fades.
 - Dark mode is `assets/css/dark.css`, generated from the light stylesheets by `tools/make_dark_css.py` (hand-tuned values in `tools/dark-overrides.css`). After changing colours in any stylesheet, run `python3 tools/make_dark_css.py`.
+
+### Languages: English, Bahasa Indonesia and 简体中文
+
+- **Where to choose:** English is the default, from the landing page on. The first step of sign-up starts with a language picker. Afterwards, **Account → Language** (below Subscription) opens **Settings → Preferences** at the Language setting, just above Motion effects. Choosing a language reloads the page in it.
+- **What changes:** the whole site, including pages, menus, windows, tours, errors, toasts, page titles, labels for screen readers, and the guest demo's sample content (people's and projects' names stay as they are). Dates and numbers follow the language (`id-ID`, `zh-CN`), and `<html lang>` is set, so Chinese gets Chinese fonts. What members write (documents, messages, project names) is never translated.
+- **Remembered:** the choice is kept in the browser (`mori.lang`), so it applies before a page draws. For members it's also saved with their synced settings (`settings.language`), so it follows them to their other devices.
+- **Legal text:** the terms, privacy and cookie page, and the legal templates (founders' agreement, equity and vesting, NDA and IP, registration, sector licences), are translated but marked *"This is an unofficial translation, not checked by a lawyer. The English version is the one that counts."* A document started from a template in Indonesian or Chinese starts translated, with that note on top for the legal ones.
+- **How it works:** the site is written in English. `assets/js/i18n.js` (loaded first on every page) swaps each piece of English text it finds for the chosen language, using a dictionary in `assets/i18n/id.js` or `assets/i18n/zh.js`. It watches the page, so text drawn later (windows, tours, toasts) is translated as it appears. In English nothing extra loads. In another language the page waits (at most 2.5 s) for the dictionary, so there's no English flash. The dictionary is about 175 KB for Indonesian and 120 KB for Chinese, and it's cached.
+- **Phrases with values:** `{#}` is a number ("Updated {#}h ago"); `{1}`, `{2}` are values such as a name or a title ("Welcome back, {1}"). A value that is itself a known phrase is translated too, and lines made of parts ("Fintech · Starts in 3 days") are translated part by part.
+
+**Updating the translations** (after changing or adding English text):
+
+1. `python3 tools/i18n/scan_js.py` collects the phrases written in the scripts.
+2. `node tools/i18n/extract.mjs` collects the phrases the pages show, by walking the site in a browser (about 20 minutes; optional for small changes).
+3. `python3 tools/i18n/merge.py` lists what isn't translated yet in `tools/i18n/todo.json`.
+4. Add each phrase with its Indonesian and Chinese to `tools/i18n/translations.json`: `"English": { "id": "…", "zh": "…" }`. Keep the same `{#}` and `{1}` placeholders. A word ending that only English needs ("project{1}" → "projects") can be dropped by writing `{1=}`.
+5. `python3 tools/i18n/build.py` writes `assets/i18n/id.js` and `zh.js`, and stops if a translation's placeholders don't match.
+
+A phrase without a translation simply shows in English.
 
 ### Sign-up questions
 
@@ -75,7 +94,8 @@ The first homepage after signing in (Google sign-in, the end of sign-up, or open
 
 ### Network
 
-- **Discover** lists everyone who finished the sign-up questions, except you and the people you're already connected with (they're under *Manage my network → Connections*), newest members first. The **Requests** you received sit above it (the first three, then *Show all*), with Ignore and Accept. Search covers names, headlines, skills, regions, industries and languages.
+- **Discover** lists everyone who finished the sign-up questions, except you and the people you're already connected with (they're under *Manage my network → Connections*), newest members first. A click anywhere on a card opens that member's profile; the buttons at its foot (Connect, View profile) do their own thing. The **Requests** you received sit above it (the first three, then *Show all*), with Ignore and Accept. Search covers names, headlines, skills, regions, industries and languages.
+- **Requests** in *Manage my network* (and *Network → Requests* in the nav, or the address `network#requests`) opens a window listing everyone asking to connect, with their note, and Ignore and Accept.
 - **Filters** (dropdowns): **Role** (All, Founders, Specialists, or a specialist role) · years of experience · **region** (regions members are in come first) · minimum verified sprints · industry (searchable checklist; industries members chose are listed first).
 - **Connect** from a card, or from a member's profile with an optional note (300 characters). The other member sees it under **Requests**, in the nav badge and in Notifications, and can accept or ignore it. You can withdraw a request or remove a connection.
 - **Connections** can see each other's CV. A member who sets **Settings → Privacy → Profile visibility** to *Connections* shows only their name, photo, role and headline to everyone else.
@@ -107,7 +127,7 @@ A project is a **planner** for the people building it. (Sprints are separate: a 
   - *Funding opportunities:* the grants, competitions, accelerators and investors you're going after, with deadlines and status, plus where to look.
   - *Toolkits:* templates that start a document: problem brief, interview script, interview summary, pitch deck outline, go-to-market plan, founders' agreement checklist, monthly update and meeting notes.
 - **Team:** owner first, then co-founders, each with their open tasks. A **founder** who owns the project adds people from their connections (*Add to team*) and can remove them; their tasks go back to the team. Co-founders can edit everything in the planner and leave the project. Only the owner can delete the project (*Edit details → Delete project*), for everyone, with its tools and documents.
-- **Working together:** every change shows at once and is saved in the background (undone, with a message, if saving fails). Each save carries a version check: if a teammate saved in between, the change is re-applied to their newer copy and saved again, so two people editing at the same moment both keep their change. Teammates' changes appear when you switch pages, when the page comes back into view and every 20 seconds.
+- **Working together:** every change shows at once and is saved in the background (undone, with a message, if saving fails). Each save carries a version check: if a teammate saved in between, the change is re-applied to their newer copy and saved again, so two people editing at the same moment both keep their change. Teammates' changes appear when you switch pages, when the page comes back into view and every 20 seconds. A save whose connection drops is tried again (after 0.6, 1.8 and 5.4 seconds) before anything is undone, and closing the tab while a save is on its way asks first. Nothing is ever reported as saved when it wasn't: if the project was deleted, or you were taken off its team, the save fails, the planner says *This project isn’t available*, and the browser forgets what it kept of the project; editing a task a teammate has just deleted says so (the delete stands); a document deleted while you type shows *Not saved* and keeps your text.
 - **Limits:** up to 100 tasks per project, 256 KB of tool data per project (the Mainframe layout, finance, marketing and the rest) and 200,000 characters per document; only founders can add people. All are database rules that can be changed.
 
 Projects are saved to Supabase for members signed in with Google (projects made before this were moved over once, automatically); demo accounts keep them in the browser. Pins to the homepage are personal.
@@ -211,10 +231,16 @@ The contact address for the Contact page, refused sign-ups, partner applications
 ## Run it locally
 
 ```bash
-python3 -m http.server 4173
+npm run serve
 ```
 
-Then open <http://localhost:4173>. (`npm run serve` does the same on port 4180, and serves `404.html` for missing addresses, as GitHub Pages does.)
+Then open <http://localhost:4180>. Like GitHub Pages, it serves `home.html` for `/home` and `404.html` for missing addresses. (`python3 -m http.server` also works if you open pages by their `.html` names; it doesn't do clean addresses.) Opened straight from disk (`file://`), the site puts the `.html` back on its links itself.
+
+### Clean addresses
+
+Pages are linked without `.html`: `/home`, `/projects`, `/project?id=…`, `/network#messages`, and the landing page is the site root `/`. The files are still `home.html` and so on; GitHub Pages serves `home.html` for `/home`. If an address without `.html` is ever missed, `404.html` sends it on to the `.html` file. An address that still says `.html` (an old bookmark, a link in an email) works, and the address bar is tidied to the short form (`assets/js/auth.js`). Links you add to the site should use the short form, `href="projects"`, and `href="./"` for the landing page.
+
+**Signed in already?** The landing page (`/`) goes straight to your start page (Home unless you chose another in Settings → Preferences), or to onboarding if sign-up isn't finished. It stays put while Google is returning from sign-in and right after you sign out.
 
 ## Checks: lint, HTML validation and tests
 
@@ -228,11 +254,23 @@ npx playwright install chromium
 - `npm run lint`: ESLint (`eslint.config.mjs`) on the site's scripts, `tools/` and `tests/`. The vendored Supabase library is skipped.
 - `npm run validate`: html-validate (`.htmlvalidate.json`, its recommended rules) on every page. Self-closing `<link/>` and `<meta/>` are allowed.
 - `npm test`: ten Playwright tests in `tests/demo.spec.mjs`, run against the guest demo, so they need no Supabase project or Google account; requests to Supabase are blocked. They cover: the guest demo and its reset; sign-up showing only once and the homepage opening at once on a reload; a deep link surviving sign-in; Escape closing a dialog with focus back on what opened it; menus with the keyboard; Projects and Discover filters, chips, live counts and pagination; no sideways scrolling at 360 px; no "coming soon" anywhere; hostile text staying text under the Content-Security-Policy.
+- `npm test` also runs `tests/guard.spec.mjs` (no script or test can run against the production Supabase project) and `tests/docs-fixture.spec.mjs` (a document with every format round-trips through the editor, and its Word export matches the approved copy in `tests/e2e/fixtures/docs/`).
 - `npm run check`: all three. GitHub runs the same on every push and pull request (`.github/workflows/checks.yml`).
 
-The two-account security check needs real accounts, so it runs separately: `tools/rls-check.mjs` (see *Security and accessibility*).
+### Authenticated tests on staging
 
-**Cache tags:** every page loads its CSS and JS with `?v=15`. Raise the number in all pages when you change a stylesheet or script, so browsers fetch the new copy.
+The reliability and collaboration work (the brief of 24 Nov 2026; rules in `CLAUDE.md`) tests the site as real signed-in members, against a **staging** Supabase project, never production. `docs/staging.md` has the one-time setup and the commands:
+
+- `npm run staging:seed`: twelve test members on `test.morisandbox.com`.
+- `npm run test:e2e`: the suite in `tests/e2e/`, in Chromium, WebKit and a Chromium phone. Each test's title carries its audit ID (`[E2E-03]`).
+- `npm run rls-check`: the two-member row-level security check (`tools/rls-check.mjs`), now on staging only.
+- `npm run report`: `reports/<date>-<sha>.md`, one row per audit ID.
+
+`.github/workflows/e2e-staging.yml` runs it all on pull requests, nightly and on demand. Staging is `nyleklkzwxglskfzcphc` (set up 4 Dec 2026); the first runs and what they changed are in `docs/qa/baseline-2026-11.md` (54 tests × 3 browsers, plus 28 RLS checks, all passing). When a run fails because something is still loading, the error names the open requests (method and path), so the CI log is enough to diagnose it. Every script that talks to Supabase refuses the production project (`tools/lib/env.mjs`).
+
+Where things stand: `docs/qa/baseline-2026-11.md` (the Gate 1 baseline), `docs/security/review-2026-11-24.md` (the security review), `docs/adr/` (decisions).
+
+**Cache tags:** every page loads its CSS and JS with `?v=19` (the language dictionaries take the same number). Raise the number in all pages when you change a stylesheet or script, so browsers fetch the new copy.
 
 ## Supabase (sign-in, profiles, CVs, network)
 
@@ -283,7 +321,9 @@ The client library is vendored at `assets/vendor/supabase-2.58.0.js`, so there's
 - `20261116100000_security_notes.sql`: comments explaining why `member_directory()` and `find_member()` are SECURITY DEFINER, and an explicit deny-all policy on `invites`.
 - `20261116120000_open_google_signin.sql`: open Google sign-up with its checks and the invite-only switch, the blocklist, 18 and over, blocks (`member_blocks`, `my_blocks()`) and reports (`member_reports`), and the directory and request rules that go with them (see *Prototype, invite only*).
 
-The last three were applied together on 16 Nov 2026, as one migration named `sprint_spots_security_notes_open_google_signin`. **To apply a migration by hand:** Supabase → SQL editor → paste the file's contents → *Run*. Each file is safe to run twice.
+- `20261201193316_profile_hardening.sql`: signed-out visitors lose all access to `profiles`; the database keeps `created_at` and sets `age` from the date of birth, whatever the browser sends; the age check runs 16 to 120 (it stopped at 80, while sign-up accepts people up to 100); length limits on profile text and lists; photo and LinkedIn addresses must be `https://`.
+
+The three 16 Nov files were applied together on 16 Nov 2026, as one migration named `sprint_spots_security_notes_open_google_signin`. **To apply a migration by hand:** Supabase → SQL editor → paste the file's contents → *Run*. Each file is safe to run twice.
 
 To make a new database change, add the next migration file here and apply it to the project. If you turn on **Deploy to production** in Supabase → Project Settings → Integrations → GitHub, merging into `main` applies new migration files automatically.
 
@@ -293,8 +333,14 @@ To make a new database change, add the next migration file here and apply it to 
 
 ## Security and accessibility
 
-- **Google sign-in:** the PKCE flow (the sign-in code is swapped for a session in the browser, and it's removed from the address straight after); Google shares only name, email address and photo; the address a member returns to after signing in must be one of the site's own pages; only Google accounts with an email Google has verified can create an account, checked in the database (see *Prototype, invite only*). *Sign out* ends the session in this browser and clears other members' details from it; *Settings → Account → Sign out of all devices* ends every session the account has (other devices within the hour, when their sign-in next refreshes).
-- **Row-level security, checked from outside:** `tools/rls-check.mjs` uses two test accounts' access tokens and calls the REST API directly. Account B must not read or change account A's private profile fields, CV, messages, projects, documents, connections, sprint spots or blocks, can't block or report as A, and can't read reports; anonymous callers must get nothing. How to get the tokens and run it is at the top of the file. On 16 Nov 2026 the same rules, plus the sign-up checks, the age rule and blocking, were checked inside the database by impersonating real members (39 checks, all passed, every change rolled back).
+- **Google sign-in:** the PKCE flow (the sign-in code is swapped for a session in the browser, and it's removed from the address straight after); Google shares only name, email address and photo; the address a member returns to after signing in must be one of the site's own pages; only Google accounts with an email Google has verified can create an account, checked in the database (see *Prototype, invite only*). *Sign out* ends the session in this browser and clears everything the browser kept for the member: their cached projects, documents, messages, settings and other members' details (it all syncs back at the next sign-in; only the light/dark and language choices stay, as they belong to the device). *Settings → Account → Sign out of all devices* ends every session the account has (other devices within the hour, when their sign-in next refreshes). Demo accounts (the site opened from disk) keep their data, since the browser holds their only copy.
+- **A member's page never stays on screen for someone else:** signing out (or into another account) in one tab takes every other open tab's member pages away at once, and the Back button after signing out reloads the page, so the sign-in check sends the visitor on instead of showing the old page from memory.
+- **The live site's branch is protected** (1 Dec 2026): the GitHub ruleset *MORI Security* stops anyone deleting or rewriting the history of `claude/festive-allen-tw9q27` (the branch GitHub Pages builds from), `main` and `demo/revamp`. Normal pushes and edits on GitHub still work.
+- **No framing by other sites (clickjacking):** GitHub Pages can't send the header that forbids it, so `auth.js` checks before the page paints: inside another site's frame the page hides itself and asks to become the whole window. Browsers usually refuse that without a click, so the page simply stays hidden there.
+- **Referrer policy `same-origin`** (every page): other sites, Google's photo servers and Supabase aren't told which SandBox page, or that SandBox, sent a request or a visitor.
+- **Live updates:** Supabase can't filter deleted rows, so every signed-in member hears that *a* connection was removed (its id only, nothing else). The app ignores ones that aren't yours instead of reloading your network each time.
+- **Profiles are locked down in the database too** (1 Dec 2026): signed-out visitors have no access at all (row-level security already stopped them; the grants are gone as well), and members can only read, create and change their own profile. A member can't set their join date, sprint rating or age: the database keeps the first two and works the age out from the date of birth, so the age the directory shows is always real. Profile text and lists have length limits above what the forms allow, and photo and LinkedIn addresses must be `https://`. Checked on the live database by acting as a member and as a signed-out visitor, with every change rolled back.
+- **Row-level security, checked from outside:** `tools/rls-check.mjs` signs in two staging test members (or takes two staging accounts' access tokens) and calls the REST API directly. It refuses production. Account B must not read or change account A's private profile fields, CV, messages, projects, documents, connections, sprint spots or blocks, can't block or report as A, and can't read reports; anonymous callers must get nothing. How to run it is at the top of the file and in docs/staging.md. On 16 Nov 2026 the same rules, plus the sign-up checks, the age rule and blocking, were checked inside the database by impersonating real members (39 checks, all passed, every change rolled back).
 - **SECURITY DEFINER functions:** `member_directory()`, `find_member()` and `my_blocks()` are flagged by the Supabase advisor on purpose. They set a fixed, empty `search_path`, only signed-in members can call them, and they return only the fields a member chose to show (`my_blocks()`: only your own blocks, with a name and photo). The directory and name search answer only members who are 18 or over and never cross a block. Comments on each function say so. The advisor's *Leaked password protection* warning doesn't apply: there are no passwords.
 - **No unsafe HTML:** every value from a member goes into the page through `esc()` or `textContent`. Links from members (LinkedIn, profile links, funding links, links in documents) are shown only if they start with `https://` (`mailto:` too, in documents). Photos load only from `https://`, `data:` or `blob:` addresses. A test fills a name, headline, project, task, message, document, obligation and links with script-carrying strings and checks nothing runs.
 - **Content-Security-Policy** (a `<meta>` tag on every page, since GitHub Pages can't set headers): scripts, styles, fonts and pages from this site only; data from the Supabase project (REST, storage, realtime); images also from Google profile photos. No inline scripts, apart from the 404 page's base-path snippet, allowed by its hash. Google sign-in is a redirect through Supabase, so it needs nothing more. **If you change `supabaseUrl` in `config.js`** or an inline script, run `python3 tools/set_csp.py` to rewrite the tags.
@@ -330,7 +376,9 @@ assets/
     projects.css    Projects page, plus the parts the planner shares (preview, team, pickers)
     project.css     the project planner
     dark.css        dark mode, generated by tools/make_dark_css.py (don't edit by hand)
+  i18n/             the Indonesian and Chinese dictionaries (built by tools/i18n/build.py; don't edit)
   js/
+    i18n.js         languages: the chosen language, and the translation of every page (loads first)
     config.js       Supabase URL + anon key
     auth.js         storage (with parsed-value cache), session, route guards (loads in <head>)
     db.js           Supabase: Google sign-in, profiles, photos, CVs, member directory, connection
@@ -342,7 +390,7 @@ assets/
     public.js       the public pages: the contact address, the toolkit library, the partner application
     state.js        per-member state: profile, settings, projects, network, chat, notifications,
                     live updates (cached locally)
-    ui.js           helpers, icons, avatars, photo cropping, toasts, modals, sliding highlights, loading screen
+    ui.js           helpers (one date and rupiah format for the site: isoDay, dayLabel, rupiah), icons, avatars, photo cropping, toasts, modals, sliding highlights, loading screen
     motion.js       reveal-on-scroll, spotlight, tilt, parallax, count-ups, rings, off-screen pausing
     shell.js        shared nav + footer, page prerendering, Profile / Settings / Notifications, live pop-ups
     people.js       member profiles, the Connections window, connect / accept / message buttons
@@ -365,14 +413,25 @@ assets/
                     the background aura: aura-light-wide.webp, aura-dark-wide.webp, aura-*-tall.webp
 favicon.ico         the MORI logo for browsers that look for /favicon.ico
 tools/
+  i18n/             translations.json (the source of truth) and the scripts that collect the
+                    English phrases and build the dictionaries; see Languages above
   make_dark_css.py  builds assets/css/dark.css from the light stylesheets
   dark-overrides.css hand-tuned dark values (aura images, base colour, logo)
   make_aura.py      renders the background aura images (needs numpy and Pillow)
   set_csp.py        writes the Content-Security-Policy tag into every page
-  rls-check.mjs     the two-account row-level security check (needs two test accounts' tokens)
+  rls-check.mjs     the two-account row-level security check (staging only; signs in seeded members)
+  staging-seed.mjs  creates the twelve staging test members (refuses production)
+  staging-clean.mjs deletes leftover e2e- projects on staging
+  report.mjs        test results → reports/<date>-<sha>.md, one row per audit ID
+  lib/env.mjs       staging settings and the production guard
 tests/
   demo.spec.mjs     the ten browser tests (guest demo)
-  serve.mjs         a small static server for the tests and for local use
+  guard.spec.mjs    nothing may run against the production Supabase project
+  docs-fixture.spec.mjs  the editor and Word export against the approved fixture
+  e2e/              the authenticated suite on staging (fixtures, sign-in setup, specs, docs fixtures)
+  serve.mjs         a small static server for the tests and for local use (MORI_ENV=staging serves the staging config)
+docs/               staging.md · adr/ · qa/ (baselines) · security/ (reviews)
+CLAUDE.md           the ground rules for every session
 package.json · eslint.config.mjs · .htmlvalidate.json · playwright.config.mjs   the checks (npm install)
 .github/workflows/checks.yml   runs them on GitHub
 supabase/
@@ -385,12 +444,14 @@ supabase/
 - **Prerendering:** on signed-in pages, hovering a nav link prerenders the page (Chrome / Edge Speculation Rules), so the click feels instant. Other browsers get a quick cross-fade without blur. Phones and tablets only prefetch the link being pressed, and never prerender; with Save-Data on, or on 2G, nothing is fetched ahead.
 - **No jumps while loading:** the nav and the guest demo bar are drawn by script after the first paint, so app pages reserve their height from the start (estimates in `mori.css`, then the height last measured at that width, applied in `auth.js` before the page paints). Icon placeholders carry the icon's class, so they take its size before the icon arrives.
 - **Mobile Lighthouse (16 Nov 2026, local server, guest demo):** landing page 97, home 100, Network 82, a project's Mainframe 98. The local server doesn't compress files; GitHub Pages does, which helps further. Network's remaining layout shift comes from its first render of the requests and Discover lists.
-- **The background aura** is one image per theme and shape: 225–405 KB (WebP), only the one for the current theme and screen shape loads. They're dithered on purpose (smooth gradients in Safari), which is what keeps them from getting smaller.
-- **Animations run on the GPU:** loops (pulsing dots, rings, floating cards, the landing's scroll scenes) only change `transform` and `opacity`. Nothing animates `box-shadow`, blur or layout on every frame. The landing's scroll scenes use one passive scroll listener, update at most once per frame, and measure positions only on load and resize.
-- **Frosted blur only where it's needed:** the nav (once you scroll), sticky bars, the modal backdrop and toasts. The floating landing cards and the background use none, and the nav is fully transparent at the top of the page.
+- **The background aura** is one image per theme and shape: 225–405 KB (WebP), only the one for the current theme and screen shape loads. They're dithered on purpose (smooth gradients in Safari), which is what keeps them from getting smaller. The other theme's image (for an instant switch) is fetched once the page is idle on a computer with a good connection; on phones, on 2G/3G and with Save-Data, only when someone reaches for the light/dark switch, which saves 225–400 KB on a first visit.
+- **No forced layouts while a page loads:** the nav's sliding pill, the nav height, the landing's ladder and scroll scenes measure in the first frame instead of in the middle of the page's scripts, and list entrance animations only force a reflow when they replay. Translations remember each phrase's answer, so redrawing a list (typing in Discover search) doesn't re-check every name against every pattern. The homepage clock and a project's 20-second refresh don't run in a hidden tab.
+- **Animations run on the GPU:** loops (pulsing dots, rings, the landing's scroll scenes) only change `transform` and `opacity`. Nothing animates `box-shadow`, blur or layout on every frame. The landing's scroll scenes use one passive scroll listener, update at most once per frame, and measure positions only on load and resize.
+- **Frosted blur only where it's needed:** the nav (once you scroll), sticky bars, the modal backdrop and toasts. The background uses none, and the nav is fully transparent at the top of the page.
 - **Animations rest off-screen:** the hero, marquee, orbit, constellation and spinning band pause when they're out of view.
 - **Fewer requests:** Inter is served from the site (no Google Fonts round trip before the first paint). The sign-in library loads once the landing page is idle, or as soon as a visitor reaches for a sign-in button. Pages load each kind of data once and share it.
 - **Measured** in a headless browser without a GPU (2 s of continuous scrolling, every page): about 4 frames per second before this release, about 60 after; the worst frame went from about 330 ms to 17 ms.
+- **Measured on 1 Dec 2026** (local server, guest demo, CPU slowed 4× like a mid-range phone, average of two runs, before → after the release-18 pass): landing page blocking time 218 → 138 ms; Network loads in 366 ms instead of 420; typing in Discover search 102 → 84 ms; a project's Mainframe blocking time 22 → 0 ms. The rest were already fast and stayed within noise.
 - **Loading screen instead of a blank wait:** sign-in, onboarding save and sign-out show a full-screen loader.
 - **No wait between a tap and what it does:** app pages show their content at once (no reveal delays), page changes cross-fade in 0.12 s out and 0.2 s in, and connection requests, accepts, ignores and removals show straight away and are undone if saving fails. On signed-in pages, Chrome and Edge fetch the linked app pages ahead of time and prerender the one you hover. In the planner, switching pages doesn't load anything new: the page draws from what's on hand, then brings in teammates' changes.
 
