@@ -72,7 +72,7 @@ release silently breaks.
      Bahasa Indonesia and Simplified Chinese, and untranslated text shows in English inside a
      translated page
 4. **Bump cache tags** when any CSS or JS changed: every `*.html` loads assets with `?v=N`.
-   `sed -i 's/?v=18"/?v=19"/g' *.html` (18 is current as of 1 Dec 2026), and update the number in the
+   `sed -i 's/?v=19"/?v=20"/g' *.html` (19 is current as of 4 Dec 2026), and update the number in the
    README's "Cache tags" line.
 5. **Check:** `npm run check` (ESLint, html-validate, Playwright demo suite). Then look at the change in a
    real browser (`references/testing.md` has the patterns): screenshots of the affected screens in
@@ -141,6 +141,9 @@ print("ok")
   engine now only fills short patterns with name- or date-like values; keep new patterns specific.
 - Reading layout (`getBoundingClientRect`, `offsetWidth`) in the middle of a page's scripts lays the
   page out twice. Measure in `requestAnimationFrame` (see `mountNav`, landing `measure`).
+- A save must never report success when nothing was saved: `db.changeColumn`/`saveDoc` return `null`
+  when the row can't be read, and `state.commit`, `workspace.change` and `docs.save` turn that into a
+  `project-gone`/`doc-gone` error. Keep that when adding save paths; wrap new saves in `S.retrying`.
 - Sign-out paths must call `Mori.auth.clearSession({ forget: true })` so a member's cached data leaves
   the browser; plain `clearSession()` is for an expired sign-in (the same member comes back).
 

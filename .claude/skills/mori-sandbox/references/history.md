@@ -55,6 +55,13 @@ Why things are the way they are, oldest first. Commit hashes are on `demo/revamp
   - no nav chevron on hover (kept for keyboard and touch)
   - clean URLs without `.html`, with 404 forwarding and file:// support
 - **Collab brief, Gate 1 plus a security review** (a17881c, draft PR #5). No production changes.
+- **Staging and the first real test runs** (4 Dec 2026, release 19). Staging created by Brayden;
+  schema applied (18 migrations) and checked against production; e2e suite run on real members until
+  54/54 green, repeated. Site fixes from it: saves never report success when nothing was saved
+  (project deleted or member removed → "This project isn’t available any more", caches dropped);
+  editing a deleted task is reported; a deleted document's late edit is refused, text kept; dropped
+  connections retried 3 times; closing the tab mid-save asks. Not done (decisions or gates): live
+  project updates (Gate 3), document conflicts (Gate 2, D-02/D-03), a crash-proof outbox (Gate 4).
 - **Fluidity, security and redundancy pass** (release 18, 1 Dec 2026). He asked for "the golden
   standard for security and user privacy", nothing sluggish, and no redundancies. Client side only:
   - sign-out clears all of a member's cached data; cross-tab sign-out and Back after sign-out reload

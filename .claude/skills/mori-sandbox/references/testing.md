@@ -16,9 +16,19 @@
 - `tests/guard.spec.mjs` (Gate 1 branch): every Supabase script refuses the production ref.
 - `tests/docs-fixture.spec.mjs` (Gate 1 branch): a document with every format round-trips through the
   editor, and its Word export equals `tests/e2e/fixtures/docs/all-formats.export.html`.
-- `tests/e2e/*` (Gate 1 branch): the authenticated suite on **staging** only. It needs `.env` (see the
-  repo's `docs/staging.md`). Run it with `npm run test:e2e`. Known baseline gaps are marked
-  `test.fail()`. The suite runs in Chromium desktop, WebKit desktop and a Chromium phone.
+- `tests/e2e/*`: the authenticated suite on **staging** only (54 tests over Chromium desktop, WebKit
+  desktop and a Chromium phone; green since 4 Dec 2026). Locally it needs `.env` with the staging
+  secrets, which this sandbox doesn't have: **run it in CI** by pushing to `collab/gate-1-baseline`
+  (the e2e-staging workflow runs on pull requests to `main`; `gh api -X POST
+  repos/brayden-andersen/mori/actions/runs/<id>/rerun` repeats a run; a new push cancels a queued
+  one). Read results from the job log (`gh api .../actions/jobs/<id>/logs`): artifacts are on a blob
+  host this sandbox can't reach. Lessons from the first runs:
+  - wait for what you check: `Mori.state.project(id)` before editing, `waitForSynced(page)` before
+    reading the workspace (it loads after the tasks)
+  - `page.goto` to the same address with a different `#` doesn't reload; `openProject` reloads then
+  - reuse sessions (`api()` reads `.auth/<member>.json`): signing in per test hits Auth's rate limit
+  - each browser project runs in parallel: give each its own test members (`network.spec.mjs` PAIRS)
+  - a sync timeout names the open requests; requests a navigation abandoned aren't counted
 - Run with `npm test -- --trace off` unless traces are wanted. The local server is
   `tests/serve.mjs` (`PORT=…`): it serves `/home` → home.html, 404.html for misses, and with
   `MORI_ENV=staging` the staging config.
