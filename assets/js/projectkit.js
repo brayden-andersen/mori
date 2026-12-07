@@ -17,7 +17,7 @@
   const HUES = ["orange", "blue", "emerald", "teal", "purple", "gray"];
   const STATUS = { todo: "To do", doing: "In progress", done: "Done" };
   const first = (name) => String(name || "").split(/\s+/)[0];
-  const plannerUrl = (id) => "project.html?id=" + encodeURIComponent(id);
+  const plannerUrl = (id) => "project?id=" + encodeURIComponent(id);
   const tagChips = (tags, cls = "chip") => (tags || []).map((t, i) => `<span class="${cls} ${cls}--${HUES[i % HUES.length]}">${esc(t)}</span>`).join("");
 
   /** People on a project (owner first), each with a label. You appear as "You". */
@@ -35,7 +35,7 @@
   function noPickerNote() {
     if (!N.available()) return "Teams need a Google sign-in: demo projects stay on this device.";
     if (S.profile().role !== "founder") return "Only founders can add people to their projects.";
-    return `Connect with people in the <a class="link-btn" href="network.html#explore">Network</a> to add them to your team.`;
+    return `Connect with people in the <a class="link-btn" href="network#explore">Network</a> to add them to your team.`;
   }
 
   /* ---------- Picker: your connections as a searchable checklist ---------- */
@@ -191,10 +191,7 @@
 
   /* ---------- Tasks ---------- */
   const counts = (p) => p.tasks.reduce((c, t) => { c[t.status] += 1; return c; }, { todo: 0, doing: 0, done: 0 });
-  const todayISO = () => {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  };
+  const todayISO = () => Mori.ui.isoDay();
   /** "Due today", "Overdue · Nov 3"… and how urgent it is. */
   function dueInfo(due, done) {
     if (!due) return null;
@@ -203,12 +200,12 @@
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const days = Math.round((date - today) / 864e5);
-    const label = date.toLocaleDateString("en-US", y === today.getFullYear() ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" });
+    const label = Mori.ui.dayLabel(due);
     if (done) return { text: label, cls: "", days };
     if (days < 0) return { text: `Overdue · ${label}`, cls: "is-late", days };
     if (days === 0) return { text: "Due today", cls: "is-soon", days };
     if (days === 1) return { text: "Due tomorrow", cls: "is-soon", days };
-    if (days < 7) return { text: "Due " + date.toLocaleDateString("en-US", { weekday: "long" }), cls: "", days };
+    if (days < 7) return { text: "Due " + date.toLocaleDateString(Mori.i18n.locale, { weekday: "long" }), cls: "", days };
     return { text: "Due " + label, cls: "", days };
   }
 
