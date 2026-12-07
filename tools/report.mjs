@@ -19,7 +19,8 @@ const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 const input = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--out" && args[args.indexOf(a) - 1] !== "--artifacts") || "test-results/results.json";
 const artifacts = opt("--artifacts") || process.env.ARTIFACTS_URL || "";
-let sha = process.env.GITHUB_SHA || "";
+// On a pull request GITHUB_SHA is a temporary merge commit: HEAD_SHA (set by the workflow) is the code tested.
+let sha = process.env.HEAD_SHA || process.env.GITHUB_SHA || "";
 try { sha = sha || execSync("git rev-parse HEAD", { encoding: "utf8" }).trim(); } catch { /* not a git checkout */ }
 const date = new Date().toISOString().slice(0, 10);
 const out = opt("--out") || `reports/${date}-${sha.slice(0, 7) || "local"}.md`;
@@ -31,7 +32,7 @@ const rows = [];
   for (const spec of suite.specs || []) {
     for (const t of spec.tests || []) {
       const last = t.results[t.results.length - 1] || {};
-      const id = (/\[([A-Z]+-\d+)\]/.exec(spec.title) || [])[1] || "—";
+      const id = (/\[([A-Z][A-Z0-9]*-\d+)\]/.exec(spec.title) || [])[1] || "—"; // A-02, E2E-07
       const baseline = (t.annotations || []).find((a) => a.type === "fail");
       let status;
       if (t.status === "skipped") status = "skipped";
@@ -56,7 +57,7 @@ const md = [
   `Commit \`${sha.slice(0, 12) || "local"}\` · ${rows.length} tests · ${count("pass") + count("pass (flaky)")} passed · ${count("FAIL")} failed · ${count("baseline: known failure")} known baseline failures · ${count("skipped")} skipped`,
   artifacts ? `\nTraces, screenshots and videos for failures: ${artifacts}` : "",
   "",
-  "**Test profile:** GitHub-hosted ubuntu runner (US) ↔ Supabase staging, us-east-2, no throttling (unless a row says otherwise).",
+  `**Test profile:** GitHub-hosted ubuntu runner (US) ↔ Supabase staging (${process.env.STAGING_REGION || "region not recorded"}), no throttling (unless a row says otherwise).`,
   "",
   "| ID | Test | Browser / device | Result | Time |",
   "|---|---|---|---|---|",

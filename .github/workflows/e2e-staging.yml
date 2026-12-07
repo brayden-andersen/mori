@@ -92,6 +92,9 @@ jobs:
         run: node tools/staging-clean.mjs --all
       - name: Build the report
         if: always() && steps.cfg.outputs.ready == 'true'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          STAGING_REGION: us-west-2
         run: |
           node tools/report.mjs --artifacts "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           # Also in the job log and summary, so the report can be read without downloading the artifact.
