@@ -92,7 +92,10 @@ jobs:
         run: node tools/staging-clean.mjs --all
       - name: Build the report
         if: always() && steps.cfg.outputs.ready == 'true'
-        run: node tools/report.mjs --artifacts "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        run: |
+          node tools/report.mjs --artifacts "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          # Also in the job log and summary, so the report can be read without downloading the artifact.
+          for f in reports/*.md; do echo "===== $f"; cat "$f"; cat "$f" >> "$GITHUB_STEP_SUMMARY"; done
       - uses: actions/upload-artifact@v4
         if: always() && steps.cfg.outputs.ready == 'true'
         with:
