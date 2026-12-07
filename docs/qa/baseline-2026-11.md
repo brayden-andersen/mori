@@ -26,7 +26,7 @@ repeated on the same code to check it holds.
 | 3. Editing a task that was just deleted | Fail | **Fixed.** The member is told; the delete stands (ADR-002). | E2E-06 |
 | 4. Pending changes can't survive a reload | Fail | **Better.** Closing or reloading the tab while a save is on its way asks first. Surviving a crash needs the Gate 4 outbox. | (manual) |
 | 5. Teammates' edits only appear on refresh | Fail | Unchanged: 20 s, on returning to the tab, or on reload. Live updates are Gate 3. | E2E-03 (after reload) |
-| 6. Two people editing one document | Fail | Unchanged: Gate 2 (D-02). A document deleted meanwhile is no longer reported as saved: the editor keeps the text and says why. | E2E-09 (document) |
+| 6. Two people editing one document | Fail | Unchanged by decision: D-02 (7 Dec 2026) keeps the current editor while SandBox is a prototype; live editing (Gate 2) later. A document deleted meanwhile is no longer reported as saved: the editor keeps the text and says why. | E2E-09 (document) |
 | 7. Sign-out leaves project data | Fail | **Fixed** in release 18. | A-02 |
 | 8. A removed co-founder's open tab keeps the project | Fail | **Fixed** with gap 1: the tab shows "This project isn’t available" at the next save or the next 20 s check, and the cached copy is dropped. | E2E-04 |
 

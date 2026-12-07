@@ -55,6 +55,10 @@ Why things are the way they are, oldest first. Commit hashes are on `demo/revamp
   - no nav chevron on hover (kept for keyboard and touch)
   - clean URLs without `.html`, with 404 forwarding and file:// support
 - **Collab brief, Gate 1 plus a security review** (a17881c, draft PR #5). No production changes.
+- **D-02 deferred** (7 Dec 2026). Asked how close documents are to Google Docs, Brayden chose to keep the
+  simpler current editor while SandBox is a prototype ("we can keep things as is"), with live editing
+  intended later. Same day: an audit report of the staging tests as a Claude Doc ("SandBox E2E Test
+  Report"), 3 more green runs, and fixes to the test report tool (audit IDs, region, tested commit).
 - **Staging and the first real test runs** (4 Dec 2026, release 19). Staging created by Brayden;
   schema applied (18 migrations) and checked against production; e2e suite run on real members until
   54/54 green, repeated. Site fixes from it: saves never report success when nothing was saved

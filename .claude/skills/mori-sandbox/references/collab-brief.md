@@ -23,7 +23,7 @@ it's up to date).
 |---|---|---|
 | 1 Baseline reliability | A-01 staging and test identities, A-02 journeys, A-03 team lifecycle, A-04 consistency baseline, A-06 report skeleton | **Done on staging, draft PR [brayden-andersen/mori#5](https://github.com/brayden-andersen/mori/pull/5)** (`collab/gate-1-baseline`). 4 Dec 2026: e2e 54/54 green in 3 browsers, repeated; RLS 28/28. Gaps 1, 3, 7, 8 fixed, 2 and 4 improved (see the repo's `docs/qa/baseline-2026-11.md`); merged into demo/revamp and deployed as release 19. |
 | 3 Live structured workspace | B-05, E2E-05/06, M-09: a `project-changed` trigger → `realtime.send` on `project:<pid>`; `workspace.apply(pid, ops)` and `state.applyTaskOps`; an IndexedDB outbox; conflict rules (ADR-002) | Not started |
-| 2 Collaborative documents | B-01–B-04, M-01–M-08: spike first (ADR-001, D-02), then a Tiptap editor, a MORI provider, `doc_updates`/`doc_snapshots`, migration of old docs, the `projects.collab` flag | Not started |
+| 2 Collaborative documents | B-01–B-04, M-01–M-08: spike first (ADR-001, D-02), then a Tiptap editor, a MORI provider, `doc_updates`/`doc_snapshots`, migration of old docs, the `projects.collab` flag | **Deferred** (D-02, 7 Dec 2026): Brayden keeps the current editor while SandBox is a prototype, and intends live editing later. Don't start it unless he asks. |
 | 4 Resilience and recovery | A-05, B-06 version history, B-07 performance, accessibility and stress | Not started |
 | 5 Controlled rollout | flags, monitoring, rollback drill | Not started |
 
@@ -68,7 +68,8 @@ it's up to date).
   - D-01 (gate order), D-04 (ADR-003)
   - approve the baseline doc and the Word-export fixture
   - go-ahead for the quick security fixes (sign-out cache clearing, frame-busting)
-  - later: D-02 (engine, after the spike), D-03 (conflict rules and user-facing wording), D-05 (Pro), D-06 (JWT lifetime)
+  - D-02 decided 7 Dec 2026: no live document editing for now; documents stay as they are (autosave, last save wins); live editing (Tiptap + Yjs, the brief's recommendation) is the intended later step
+  - later: D-03 (conflict rules and user-facing wording), D-05 (Pro), D-06 (JWT lifetime)
 
 ## Working rules for the gates
 
