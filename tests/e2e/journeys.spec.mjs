@@ -25,12 +25,22 @@ test("[E2E-01] a deep link survives sign-in and onboarding; a reload doesn't rep
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [env.storageKey, JSON.stringify(data.session)]);
     await page.goto("/?auth=callback&next=" + encodeURIComponent("network#explore"));
     await page.waitForURL(/\/onboarding(?:[?#]|$)/);
+    // Each step is checked before moving on, as a person would see it: the answer took, the next
+    // step is on screen. (WebKit once clicked Continue before the role was ticked, and stalled.)
+    const step = (n) => expect(page.locator("#obCount")).toHaveText(new RegExp(`^Step ${n} of`));
+    await step(1);
     await page.locator('input[name="birthDate"]').fill("1996-03-08");
+    await expect(page.locator('input[name="birthDate"]')).toHaveValue("1996-03-08");
     await page.click("#obNext");
+    await step(2);
     await page.click('.ob-option:has(input[value="founder"])');
+    await expect(page.locator('input[value="founder"]')).toBeChecked();
     await page.click("#obNext");
+    await step(3);
     await page.click("#obSkip");
+    await step(4);
     await page.click('.ob-option:has(input[value="skills"])');
+    await expect(page.locator('input[value="skills"]')).toBeChecked();
     await Promise.all([page.waitForURL(/\/network#explore/), page.click("#obNext")]);
     await page.reload();
     await expect(page).toHaveURL(/\/network#explore/); // no second round of setup
